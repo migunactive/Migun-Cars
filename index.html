@@ -226,21 +226,33 @@ function renderWeek(){
   t.appendChild(tb);w.appendChild(t);
 }
 
+let pending=0,rseq=0;
 async function refresh(){
-  try{const d=await call('getData');vehicles=d.vehicles.sort((a,b)=>a.createdAt-b.createdAt);bookings=d.bookings;loaded=true;$('warn').textContent='';render()}
-  catch(e){$('warn').textContent='';$('warn').appendChild(el('div','warn','לא ניתן לטעון נתונים כרגע. מנסה שוב…'))}
+  const seq=++rseq;
+  try{
+    const d=await call('getData');
+    if(pending>0||seq!==rseq)return;
+    vehicles=d.vehicles.sort((a,b)=>a.createdAt-b.createdAt);bookings=d.bookings;loaded=true;
+    LS.set('vh-cache',JSON.stringify({vehicles,bookings}));
+    $('warn').textContent='';render();
+  }catch(e){$('warn').textContent='';$('warn').appendChild(el('div','warn','לא ניתן לטעון נתונים כרגע. מנסה שוב…'))}
 }
 
 async function cancel(id){
   if(!confirm('למחוק את השריון?'))return;
-  try{await call('cancelBooking',id,adminPw,uid)}catch(e){showMsg('alert','המחיקה נכשלה.')}
-  refresh();
+  const old=bookings;bookings=bookings.filter(b=>b.id!==id);render();pending++;
+  try{const r=await call('cancelBooking',id,adminPw,uid);if(!r||!r.ok)throw 0}
+  catch(e){bookings=old;render();showMsg('alert','המחיקה נכשלה.')}
+  pending--;refresh();
 }
 
 async function delVehicle(v){
   if(!confirm('למחוק את "'+v.name+'" ואת כל השריונות שלו?'))return;
-  try{await call('deleteVehicle',v.id,adminPw)}catch(e){}
-  refresh();
+  const ov=vehicles,ob=bookings;
+  vehicles=vehicles.filter(x=>x.id!==v.id);bookings=bookings.filter(b=>b.vehicleId!==v.id);render();pending++;
+  try{const r=await call('deleteVehicle',v.id,adminPw);if(!r||!r.ok)throw 0}
+  catch(e){vehicles=ov;bookings=ob;render()}
+  pending--;refresh();
 }
 async function login(){
   const pw=$('apw').value;$('lmsg').textContent='';
@@ -251,18 +263,25 @@ async function login(){
 }
 function logout(){adminPw=null;try{sessionStorage.removeItem('vh-admin')}catch(e){}render()}
 async function addVehicle(){
-  const name=$('vn').value.trim(),vm=$('vmsg');vm.textContent='';
+  const name=$('vn').value.trim(),plate=$('vp').value.trim(),vm=$('vmsg');vm.textContent='';
   if(!name){vm.appendChild(el('div','alert','כתבו שם לרכב.'));return}
-  $('addBtn').disabled=true;
+  const tmp={id:'tmp'+Date.now(),name,plate,createdAt:Date.now()};
+  vehicles=[...vehicles,tmp];sel=tmp.id;render();
+  $('addBtn').disabled=true;$('addBtn').textContent='מוסיף…';pending++;
+  const fail=m=>{vehicles=vehicles.filter(v=>v.id!==tmp.id);render();vm.appendChild(el('div','alert',m))};
   try{
-    const r=await call('addVehicle',name,$('vp').value.trim(),adminPw);
-    if(r&&r.ok){$('vn').value='';$('vp').value='';$('addBox').hidden=true}
-    else{
-      const bad=r&&r.error==='אין הרשאה';
-      vm.appendChild(el('div','alert',bad?'הסיסמה שהוזנה לא תואמת לסיסמה ב-Code.gs המפורסם. ודאו שפרסמתם גרסה חדשה (New version), צאו ממצב מנהל ונכנסו שוב.':(r&&r.error)||'ההוספה נכשלה.'));
-    }
-  }catch(e){vm.appendChild(el('div','alert','שגיאת תקשורת: '+(e&&e.message?e.message:'נסו שוב')+'. ודאו שהפרסום מעודכן.'))}
-  $('addBtn').disabled=false;refresh();
+    const r=await call('addVehicle',name,plate,adminPw);
+    if(r&&r.ok){
+      const t=vehicles.find(v=>v.id===tmp.id);if(t&&r.id){t.id=r.id;if(sel===tmp.id)sel=r.id}
+      $('vn').value='';$('vp').value='';$('addBox').hidden=true;render();
+    }else fail(r&&r.error==='אין הרשאה'?'הסיסמה שהוזנה לא תואמת לסיסמה ב-Code.gs המפורסם. ודאו שפרסמתם גרסה חדשה (New version), צאו ממצב מנהל ונכנסו שוב.':(r&&r.error)||'ההוספה נכשלה.');
+  }catch(e){fail('שגיאת תקשורת: '+(e&&e.message?e.message:'נסו שוב')+'. ודאו שהפרסום מעודכן.')}
+  pending--;$('addBtn').disabled=false;$('addBtn').textContent='הוסף';refresh();
+}
+
+function showConflict(c){
+  const m='⛔ הרכב לא זמין בזמן הזה. הוא משוריין ל'+c.name+' מ-'+fmt(c.start)+' עד '+fmt(c.end)+'.';
+  showMsg('alert',m);try{alert(m)}catch(_){}
 }
 
 async function book(){
@@ -274,17 +293,21 @@ async function book(){
   if(isNaN(s)||isNaN(e))return showMsg('alert','בחרו תאריך ושעה להתחלה ולסיום.');
   if(e<=s)return showMsg('alert','זמן הסיום חייב להיות אחרי ההתחלה.');
   if(!act)return showMsg('alert','כתבו מה הפעילות.');
+  if(vid.indexOf('tmp')===0)return showMsg('alert','הרכב עדיין נשמר, נסו שוב בעוד רגע.');
   LS.set('vh-fn',fn);LS.set('vh-ln',ln);
-  $('book').disabled=true;
+  const local=bookings.find(b=>b.vehicleId===vid&&s<b.end&&e>b.start);
+  if(local)return showConflict(local);
+  const tmp={id:'tmp'+Date.now(),vehicleId:vid,name:fn+' '+ln,userId:uid,start:s,end:e,activity:act,createdAt:Date.now()};
+  bookings=[...bookings,tmp];sel=vid;render();showMsg('ok','משריין…');
+  $('book').disabled=true;$('book').textContent='משריין…';pending++;
+  const drop=()=>{bookings=bookings.filter(b=>b.id!==tmp.id);render()};
   try{
-    const r=await call('addBooking',{vehicleId:vid,name:fn+' '+ln,userId:uid,start:s,end:e,activity:act});
-    if(r.conflict){
-      const m='⛔ הרכב לא זמין בזמן הזה. הוא משוריין ל'+r.conflict.name+' מ-'+fmt(r.conflict.start)+' עד '+fmt(r.conflict.end)+'.';
-      showMsg('alert',m);try{alert(m)}catch(_){}
-    }else if(r.ok){$('act').value='';showMsg('ok','✓ הרכב שוריין בהצלחה.');sel=vid}
-    else showMsg('alert',r.error||'השריון נכשל.');
-  }catch(err){showMsg('alert','השריון נכשל. נסו שוב.')}
-  $('book').disabled=false;refresh();
+    const r=await call('addBooking',{vehicleId:vid,name:tmp.name,userId:uid,start:s,end:e,activity:act});
+    if(r.conflict){drop();showConflict(r.conflict)}
+    else if(r.ok){const t=bookings.find(x=>x.id===tmp.id);if(t&&r.id)t.id=r.id;$('act').value='';showMsg('ok','✓ הרכב שוריין בהצלחה.');render()}
+    else{drop();showMsg('alert',r.error||'השריון נכשל.')}
+  }catch(err){drop();showMsg('alert','השריון נכשל. נסו שוב.')}
+  pending--;$('book').disabled=false;$('book').textContent='שריין';refresh();
 }
 
 $('loginToggle').onclick=()=>{$('loginBox').hidden=!$('loginBox').hidden};$('loginBtn').onclick=login;$('logout').onclick=logout;
@@ -294,6 +317,7 @@ $('addToggle').onclick=()=>{$('addBox').hidden=!$('addBox').hidden};
 $('addBtn').onclick=addVehicle;$('book').onclick=book;
 $('vsel').onchange=()=>{sel=$('vsel').value;render()};
 $('fn').value=LS.get('vh-fn')||'';$('ln').value=LS.get('vh-ln')||'';
+try{const c=JSON.parse(LS.get('vh-cache')||'null');if(c&&c.vehicles){vehicles=c.vehicles;bookings=c.bookings;loaded=true}}catch(e){}
 render();refresh();setInterval(refresh,20000);
 </script>
 </body>
