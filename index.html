@@ -23,6 +23,8 @@ button.pri{width:100%;margin-top:12px;background:var(--pri);color:var(--prt);bor
 button.pri:disabled{opacity:.6}
 button.lnk{background:none;border:0;color:var(--pri);font:inherit;cursor:pointer;padding:0}
 button.del{background:none;border:0;color:var(--bad);font-size:13px;cursor:pointer;padding:0}
+.iconBtn{background:var(--bg);color:var(--tx);border:1px solid var(--bd);border-radius:8px;padding:6px 10px;font-size:13px;cursor:pointer}
+.copyRow{display:flex;gap:6px;align-items:center}
 .alert{background:var(--badb);color:var(--bad);border:1px solid var(--bad);border-radius:12px;padding:10px 12px;margin-top:10px;font-weight:600}
 .ok{background:var(--okb);color:var(--ok);border:1px solid var(--ok);border-radius:12px;padding:10px 12px;margin-top:10px}
 .warn{background:var(--warnb);color:var(--warn);border-radius:10px;padding:8px 10px;margin-bottom:10px;font-size:14px}
@@ -65,7 +67,7 @@ details summary{cursor:pointer;color:var(--pri);margin-top:14px}
 </div>
 <div id="app" hidden>
 <div id="warn"></div>
-<div id="ownBar" class="ok" hidden style="margin:0 0 12px">מצב בעל רכב · <button class="lnk" id="ownNotif" style="margin-inline-start:6px">🔔 התראות בפלאפון</button> · <button class="lnk" id="ownOut">ניתוק מכשיר</button></div>
+<div id="ownBar" class="ok" hidden style="margin:0 0 12px"><span id="ownRoleTxt">מצב בעל רכב</span> · <button class="lnk" id="ownNotif" style="margin-inline-start:6px">🔔 התראות בפלאפון</button> · <button class="lnk" id="ownOut">ניתוק מכשיר</button></div>
 <div class="card" id="notifBox" hidden><h2>🔔 התראות בפלאפון</h2><div id="notifBody"></div></div>
 <div id="adminBar" class="ok" hidden style="margin:0 0 12px">מצב מנהל <button class="lnk" id="logout" style="margin-inline-start:8px">ניתוק מכשיר</button></div>
 
@@ -73,7 +75,7 @@ details summary{cursor:pointer;color:var(--pri);margin-top:14px}
 <div class="card" id="weekCard" hidden>
   <div class="wnav"><button id="wPrev">‹ הקודם</button><b id="wRange"></b><button id="wNext">הבא ›</button></div>
   <div class="wkw" id="week"></div>
-  <div style="margin-top:8px"><button class="lnk" id="wToday">חזרה להיום</button> <span class="m" style="color:var(--mut);font-size:13px">· לחיצה על תא פנוי ממלאת את טופס השריון</span></div>
+  <div style="margin-top:8px"><button class="lnk" id="wToday">חזרה להיום</button> <span class="m" style="color:var(--mut);font-size:13px">· לחיצה על תא ממלאת את טופס השריון</span></div>
 </div>
 
 <div class="card" id="apprCard" hidden>
@@ -85,17 +87,27 @@ details summary{cursor:pointer;color:var(--pri);margin-top:14px}
   <h2>הרכבים</h2>
   <div class="chips" id="chips"></div>
   <div id="adminVeh" hidden>
-  <div style="margin-top:8px"><button class="lnk" id="addToggle">+ הוספת רכב</button></div>
+  <div style="margin-top:8px;display:flex;gap:14px;flex-wrap:wrap">
+    <button class="lnk" id="addToggle">+ הוספת רכב</button>
+    <button class="lnk" id="editToggle" hidden>✏️ עריכת הרכב הנבחר</button>
+  </div>
   <div id="addBox" hidden>
     <div class="row">
       <div><label for="vn">שם / דגם</label><input id="vn" placeholder="למשל: קורולה לבנה"></div>
       <div><label for="vp">מספר רישוי</label><input id="vp" inputmode="numeric" placeholder="12-345-67"></div>
     </div>
     <div class="row">
-      <div><label for="vo">בעלים (רכב אישי, אפשר להשאיר ריק)</label><input id="vo" placeholder="שם הבעלים"></div>
-      <div><label for="vk">קוד חיבור חד-פעמי לבעלים</label><input id="vk" placeholder="הבעלים יזין פעם אחת"></div>
+      <div><label for="vo">בעלים (נדרש אישור לשריון)</label><input id="vo" placeholder="שם הבעלים (אופציונלי)"></div>
+      <div><label for="vk" id="vkLbl">קוד חיבור חד-פעמי לבעלים</label><input id="vk" placeholder="הבעלים יזין פעם אחת"></div>
     </div>
-    <button class="pri" id="addBtn">הוסף</button>
+    <div class="row">
+      <div><label for="vm">אחראי רכב (התראות ללא אישור)</label><input id="vm" placeholder="שם האחראי (אופציונלי)"></div>
+      <div><label for="vmk" id="vmkLbl">קוד חיבור חד-פעמי לאחראי</label><input id="vmk" placeholder="האחראי יזין פעם אחת"></div>
+    </div>
+    <div style="display:flex;gap:10px;align-items:center">
+      <button class="pri" id="addBtn">הוסף</button>
+      <button class="lnk" id="cancelVehBtn" style="margin-top:12px;padding:0 6px">ביטול</button>
+    </div>
     <div id="vmsg"></div>
   </div>
   </div>
@@ -124,7 +136,7 @@ details summary{cursor:pointer;color:var(--pri);margin-top:14px}
 </div>
 
 <div style="text-align:center;margin-bottom:20px">
-  <button class="lnk" id="loginToggle">🔒 כניסת מנהל</button> <button class="lnk" id="ownToggle" style="margin-inline-start:12px">🔑 בעל רכב</button>
+  <button class="lnk" id="loginToggle">🔒 כניסת מנהל</button> <button class="lnk" id="ownToggle" style="margin-inline-start:12px">🔑 בעל / אחראי רכב</button>
   <div id="loginBox" hidden style="margin-top:8px">
     <input type="password" id="apw" placeholder="סיסמת מנהל" style="max-width:240px">
     <button class="pri" id="loginBtn" style="max-width:240px">כניסה</button>
@@ -140,10 +152,10 @@ details summary{cursor:pointer;color:var(--pri);margin-top:14px}
 
 <script>
 const $=id=>document.getElementById(id);
-let vehicles=[],bookings=[],sel=null,loaded=false;
+let vehicles=[],bookings=[],sel=null,loaded=false,editVehId=null;
 const LS={get(k){try{return localStorage.getItem(k)}catch(e){return null}},set(k,v){try{localStorage.setItem(k,v)}catch(e){}}};
 let uid=LS.get('vh-uid');if(!uid){uid='u'+Math.random().toString(36).slice(2)+Date.now().toString(36);LS.set('vh-uid',uid)}
-let accessCode=LS.get('vh-code')||'',ownerIds=[],ownerTopics=[];
+let accessCode=LS.get('vh-code')||'',ownerIds=[],mgrIds=[],ownerTopics=[];
 let adminPw=null;
 const API='https://script.google.com/macros/s/AKfycbxZMVNZNtAIl3oILcpnP6WJfVxzm5Cs1sn9vEJHndUrFLhU00xII49VP5i8-IDL6VFWwA/exec';
 const call=async(fn,...a)=>{
@@ -159,8 +171,9 @@ function showGate(){accessCode='';LS.set('vh-code','');$('gate').hidden=false;$(
 function enterApp(){$('gate').hidden=true;$('app').hidden=false}
 function applyData(d){
   vehicles=d.vehicles.sort((a,b)=>a.createdAt-b.createdAt);bookings=d.bookings;loaded=true;
-  ownerIds=d.myVehicles||[];ownerTopics=d.myTopics||[];if(d.isAdmin!==undefined)adminPw=d.isAdmin?'dev:'+uid:null;
-  LS.set('vh-cache',JSON.stringify({vehicles,bookings,ownerIds,ownerTopics,isAdmin:!!d.isAdmin}));
+  ownerIds=d.myVehicles||[];mgrIds=d.myManaged||[];ownerTopics=d.myTopics||[];
+  if(d.isAdmin!==undefined)adminPw=d.isAdmin?'dev:'+uid:null;
+  LS.set('vh-cache',JSON.stringify({vehicles,bookings,ownerIds,mgrIds,ownerTopics,isAdmin:!!d.isAdmin}));
   $('warn').textContent='';render();
 }
 async function enter(){
@@ -204,9 +217,13 @@ function render(){
   $('ownNote').hidden=!needAppr;if(needAppr)$('ownNote').textContent='🔑 רכב אישי של '+ov.owner+'. השריון יישלח לאישורו.';
   const v=vehicles.find(x=>x.id===sel);
   $('logTitle').textContent=v?'יומן פעילות: '+vName(v):'יומן פעילות';
-  const isOwner=ownerIds.length>0;
-  $('ownBar').hidden=!isOwner;$('ownToggle').hidden=!!(isOwner||adminPw);if(isOwner||adminPw)$('ownBox').hidden=true;
-  if(!isOwner)$('notifBox').hidden=true;
+
+  const isOwner=ownerIds.length>0,isMgr=mgrIds.length>0,hasRole=isOwner||isMgr;
+  $('ownBar').hidden=!hasRole;
+  $('ownRoleTxt').textContent=isOwner&&isMgr?'מצב בעל ואחראי רכב':isOwner?'מצב בעל רכב':'מצב אחראי רכב';
+  $('ownToggle').hidden=!!(hasRole||adminPw);if(hasRole||adminPw)$('ownBox').hidden=true;
+  if(!hasRole)$('notifBox').hidden=true;
+
   const canAppr=!!(adminPw||isOwner);
   $('apprCard').hidden=!canAppr;
   const apEl=$('appr');apEl.textContent='';
@@ -225,11 +242,25 @@ function render(){
       r.appendChild(tm);r.appendChild(bd);apEl.appendChild(r);
     });
   }
-  $('adminBar').hidden=!adminPw;$('adminVeh').hidden=!adminPw;
+  $('adminBar').hidden=!adminPw;$('adminVeh').hidden=!adminPw;$('editToggle').hidden=!(adminPw&&v);
   $('loginToggle').hidden=!!adminPw;if(adminPw)$('loginBox').hidden=true;
   $('formCard').hidden=!vehicles.length;
-  document.querySelectorAll('.delveh').forEach(x=>x.remove());
-  if(adminPw&&v){const d=el('button','del delveh','מחיקת הרכב "'+v.name+'" וכל השריונות שלו');d.style.display='block';d.style.marginTop='6px';d.onclick=()=>delVehicle(v);$('chips').parentNode.appendChild(d)}
+
+  document.querySelectorAll('.admMeta,.delveh').forEach(x=>x.remove());
+  if(adminPw&&v){
+    const info=[];
+    if(v.owner)info.push('בעלים (אישור): '+v.owner);
+    if(v.manager)info.push('אחראי (התראות): '+v.manager);
+    if(info.length){
+      const m=el('div','m admMeta',info.join(' · '));
+      m.style.marginTop='8px';
+      $('chips').parentNode.appendChild(m);
+    }
+    const d=el('button','del delveh','מחיקת הרכב "'+v.name+'" וכל השריונות שלו');
+    d.style.display='block';d.style.marginTop='6px';d.onclick=()=>delVehicle(v);
+    $('chips').parentNode.appendChild(d);
+  }
+
   const log=$('log');log.textContent='';
   const mine=bookings.filter(b=>b.vehicleId===sel);
   if(!mine.length)log.appendChild(el('div','empty','אין עדיין שריונות לרכב הזה.'));
@@ -243,7 +274,8 @@ function render(){
     const bd=el('div','bd2');
     bd.appendChild(el('div','t',b.name+(pend?' · ממתין לאישור הבעלים':(b.start<=now&&b.end>now?' · בשימוש עכשיו':''))));
     bd.appendChild(el('div','m',b.activity));
-    if(adminPw||b.mine){const d=el('button','del',adminPw&&!b.mine?'מחיקת שריון':'ביטול השריון שלי');d.onclick=()=>cancel(b.id);bd.appendChild(d)}
+    const canDel=adminPw||b.mine||ownerIds.includes(b.vehicleId)||mgrIds.includes(b.vehicleId);
+    if(canDel){const d=el('button','del',b.mine?'ביטול השריון שלי':'מחיקת שריון');d.onclick=()=>cancel(b.id);bd.appendChild(d)}
     r.appendChild(bd);return r;
   };
   const up=mine.filter(b=>b.end>=now).sort((x,y)=>x.start-y.start);
@@ -271,7 +303,6 @@ function renderWeek(){
   if(!vehicles.length){w.appendChild(el('div','empty','אין רכבים להצגה.'));return}
   const now=Date.now(),base=new Date();base.setHours(0,0,0,0);base.setDate(base.getDate()-base.getDay()+weekOff*7);
   const days=[...Array(7)].map((_,i)=>{const d=new Date(base);d.setDate(base.getDate()+i);return d});
-  const nx=new Date(days[6]);nx.setDate(nx.getDate()+1);
   $('wRange').textContent=days[0].toLocaleDateString('he-IL',{day:'numeric',month:'numeric'})+' – '+days[6].toLocaleDateString('he-IL',{day:'numeric',month:'numeric'});
   const t=el('table','wk'),hr=el('tr');hr.appendChild(el('th','v','רכב'));
   const todayK=dayKey(now);
@@ -292,8 +323,8 @@ function renderWeek(){
       });
       td.onclick=()=>{
         sel=v.id;$('vsel').value=v.id;
-        if(!$('st').value)$('st').value=loc(d,8);
-        if(!$('en').value)$('en').value=loc(d,17);
+        $('st').value=loc(d,8);
+        $('en').value=loc(d,17);
         prevSt=$('st').value;
         render();$('formCard').scrollIntoView({behavior:'smooth'});
       };
@@ -353,22 +384,26 @@ async function ownLogin(){
   $('ownBtn').disabled=false;$('ownBtn').textContent='חבר את המכשיר';
 }
 async function ownLogout(){
-  if(!confirm('לנתק את המכשיר הזה כבעל רכב?'))return;
-  const old=ownerIds;ownerIds=[];ownerTopics=[];render();
-  try{await call('unlinkOwner',uid)}catch(e){ownerIds=old;render()}
+  if(!confirm('לנתק את המכשיר הזה?'))return;
+  const oldO=ownerIds,oldM=mgrIds;ownerIds=[];mgrIds=[];ownerTopics=[];render();
+  try{await call('unlinkOwner',uid)}catch(e){ownerIds=oldO;mgrIds=oldM;render()}
   refresh();
 }
 function showNotif(){
   const box=$('notifBox'),body=$('notifBody');body.textContent='';
   box.hidden=false;
   const p=(t)=>{const d=el('div',null,t);d.style.margin='6px 0';return d};
-  body.appendChild(p('כך תקבלו הודעה בפלאפון כשמבקשים את הרכב שלכם:'));
+  body.appendChild(p('כך תקבלו הודעה בפלאפון כשמשריינים או מבטלים את הרכב שלכם:'));
   body.appendChild(p('1. התקינו את האפליקציה החינמית ntfy מ-App Store או מ-Google Play.'));
   body.appendChild(p('2. פתחו אותה, לחצו על + והזינו את שם הנושא הבא (בלי רווחים):'));
   ownerTopics.filter(t=>t.topic).forEach(t=>{
     const w=el('div');w.style.margin='6px 0';
-    w.appendChild(el('div','m',t.name));
-    const i=document.createElement('input');i.readOnly=true;i.value=t.topic;i.style.direction='ltr';i.onclick=()=>i.select();w.appendChild(i);
+    w.appendChild(el('div','m',t.name+(t.role?' ('+t.role+')':'')));
+    const row=el('div','copyRow');
+    const i=document.createElement('input');i.readOnly=true;i.value=t.topic;i.style.direction='ltr';i.onclick=()=>i.select();
+    const cp=el('button','iconBtn','📋 העתק');cp.style.whiteSpace='nowrap';
+    cp.onclick=async()=>{try{await navigator.clipboard.writeText(t.topic);cp.textContent='הועתק ✓';setTimeout(()=>cp.textContent='📋 העתק',2000)}catch(e){i.select()}};
+    row.appendChild(i);row.appendChild(cp);w.appendChild(row);
     body.appendChild(w);
   });
   body.appendChild(p('3. לחצו על הכפתור לבדיקה, ואמורה להגיע הודעה:'));
@@ -393,22 +428,49 @@ async function logout(){
   try{await call('adminLogout',uid)}catch(e){adminPw=old;render()}
   refresh();
 }
-async function addVehicle(){
-  const name=$('vn').value.trim(),plate=$('vp').value.trim(),owner=$('vo').value.trim(),opin=$('vk').value.trim(),vm=$('vmsg');vm.textContent='';
+function openVehForm(v){
+  editVehId=v?v.id:null;
+  $('vmsg').textContent='';
+  $('vn').value=v?v.name:'';
+  $('vp').value=v?v.plate:'';
+  $('vo').value=v?v.owner:'';
+  $('vk').value='';
+  $('vm').value=v?v.manager:'';
+  $('vmk').value='';
+  $('vkLbl').textContent=v&&v.owner?'קוד חדש לבעלים (ריק = לשמור קיים)':'קוד חיבור חד-פעמי לבעלים';
+  $('vmkLbl').textContent=v&&v.manager?'קוד חדש לאחראי (ריק = לשמור קיים)':'קוד חיבור חד-פעמי לאחראי';
+  $('addBtn').textContent=v?'שמור שינויים':'הוסף';
+  $('addBox').hidden=false;
+}
+async function saveVehicle(){
+  const name=$('vn').value.trim(),plate=$('vp').value.trim(),owner=$('vo').value.trim(),opin=$('vk').value.trim(),mgr=$('vm').value.trim(),mpin=$('vmk').value.trim(),vm=$('vmsg');vm.textContent='';
   if(!name){vm.appendChild(el('div','alert','כתבו שם לרכב.'));return}
-  if(owner&&!opin){vm.appendChild(el('div','alert','לרכב אישי חובה להגדיר קוד אישור לבעלים.'));return}
-  const tmp={id:'tmp'+Date.now(),name,plate,owner,createdAt:Date.now()};
-  vehicles=[...vehicles,tmp];sel=tmp.id;render();
-  $('addBtn').disabled=true;$('addBtn').textContent='מוסיף…';pending++;
-  const fail=m=>{vehicles=vehicles.filter(v=>v.id!==tmp.id);render();vm.appendChild(el('div','alert',m))};
-  try{
-    const r=await call('addVehicle',name,plate,adminPw,owner,opin);
-    if(r&&r.ok){
-      const t=vehicles.find(v=>v.id===tmp.id);if(t&&r.id){t.id=r.id;if(sel===tmp.id)sel=r.id}
-      $('vn').value='';$('vp').value='';$('vo').value='';$('vk').value='';$('addBox').hidden=true;render();
-    }else fail(r&&r.error==='אין הרשאה'?'הסיסמה שהוזנה לא תואמת לסיסמה ב-Code.gs המפורסם. ודאו שפרסמתם גרסה חדשה (New version), צאו ממצב מנהל ונכנסו שוב.':(r&&r.error)||'ההוספה נכשלה.');
-  }catch(e){fail('שגיאת תקשורת: '+(e&&e.message?e.message:'נסו שוב')+'. ודאו שהפרסום מעודכן.')}
-  pending--;$('addBtn').disabled=false;$('addBtn').textContent='הוסף';refresh();
+  const curV=editVehId?vehicles.find(x=>x.id===editVehId):null;
+  if(owner&&!opin&&!(curV&&curV.owner)){vm.appendChild(el('div','alert','לרכב אישי חובה להגדיר קוד אישור לבעלים.'));return}
+  if(mgr&&!mpin&&!(curV&&curV.manager)){vm.appendChild(el('div','alert','לאחראי רכב חובה להגדיר קוד חיבור.'));return}
+
+  $('addBtn').disabled=true;$('addBtn').textContent=editVehId?'שומר…':'מוסיף…';pending++;
+  if(editVehId){
+    const oldV=Object.assign({},curV);
+    Object.assign(curV,{name,plate,owner,manager:mgr});render();
+    try{
+      const r=await call('editVehicle',editVehId,name,plate,adminPw,owner,opin,mgr,mpin);
+      if(r&&r.ok){$('addBox').hidden=true;editVehId=null;render()}
+      else{Object.assign(curV,oldV);render();vm.appendChild(el('div','alert',(r&&r.error)||'העדכון נכשל.'))}
+    }catch(e){Object.assign(curV,oldV);render();vm.appendChild(el('div','alert','שגיאת תקשורת.'))}
+  }else{
+    const tmp={id:'tmp'+Date.now(),name,plate,owner,manager:mgr,createdAt:Date.now()};
+    vehicles=[...vehicles,tmp];sel=tmp.id;render();
+    const fail=m=>{vehicles=vehicles.filter(v=>v.id!==tmp.id);render();vm.appendChild(el('div','alert',m))};
+    try{
+      const r=await call('addVehicle',name,plate,adminPw,owner,opin,mgr,mpin);
+      if(r&&r.ok){
+        const t=vehicles.find(v=>v.id===tmp.id);if(t&&r.id){t.id=r.id;if(sel===tmp.id)sel=r.id}
+        $('addBox').hidden=true;render();
+      }else fail(r&&r.error==='אין הרשאה'?'הסיסמה שהוזנה לא תואמת לסיסמה ב-Code.gs המפורסם. ודאו שפרסמתם גרסה חדשה (New version), צאו ממצב מנהל ונכנסו שוב.':(r&&r.error)||'ההוספה נכשלה.');
+    }catch(e){fail('שגיאת תקשורת: '+(e&&e.message?e.message:'נסו שוב')+'. ודאו שהפרסום מעודכן.')}
+  }
+  pending--;$('addBtn').disabled=false;$('addBtn').textContent=editVehId?'שמור שינויים':'הוסף';refresh();
 }
 
 function showConflict(c){
@@ -451,16 +513,19 @@ const syncEnd=()=>{const v=$('st').value;if(!v)return;const en=$('en').value;if(
 $('st').addEventListener('input',syncEnd);$('st').addEventListener('change',syncEnd);
 $('weekBtn').onclick=()=>{weekOpen=!weekOpen;renderWeek()};
 $('wPrev').onclick=()=>{weekOff--;renderWeek()};$('wNext').onclick=()=>{weekOff++;renderWeek()};$('wToday').onclick=()=>{weekOff=0;renderWeek()};
-$('addToggle').onclick=()=>{$('addBox').hidden=!$('addBox').hidden};
-$('addBtn').onclick=addVehicle;$('book').onclick=book;
+$('addToggle').onclick=()=>openVehForm(null);
+$('editToggle').onclick=()=>{const v=vehicles.find(x=>x.id===sel);if(v)openVehForm(v)};
+$('cancelVehBtn').onclick=()=>{$('addBox').hidden=true;editVehId=null};
+$('addBtn').onclick=saveVehicle;$('book').onclick=book;
 $('vsel').onchange=()=>{sel=$('vsel').value;render()};
 $('fn').value=LS.get('vh-fn')||'';$('ln').value=LS.get('vh-ln')||'';
 if(accessCode){
   enterApp();
-  try{const c=JSON.parse(LS.get('vh-cache')||'null');if(c&&c.vehicles){vehicles=c.vehicles;bookings=c.bookings;ownerIds=c.ownerIds||[];ownerTopics=c.ownerTopics||[];adminPw=c.isAdmin?'dev:'+uid:null;loaded=true}}catch(e){}
+  try{const c=JSON.parse(LS.get('vh-cache')||'null');if(c&&c.vehicles){vehicles=c.vehicles;bookings=c.bookings;ownerIds=c.ownerIds||[];mgrIds=c.mgrIds||[];ownerTopics=c.ownerTopics||[];adminPw=c.isAdmin?'dev:'+uid:null;loaded=true}}catch(e){}
   render();refresh();
 }else showGate();
-setInterval(()=>{if(accessCode)refresh()},20000);
+setInterval(()=>{if(accessCode&&!document.hidden)refresh()},20000);
+document.addEventListener('visibilitychange',()=>{if(accessCode&&!document.hidden)refresh()});
 </script>
 </body>
 </html>
