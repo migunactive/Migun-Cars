@@ -46,20 +46,39 @@ table.wk{border-collapse:separate;border-spacing:0;min-width:780px;width:100%}
 .ch b{display:block;direction:ltr;text-align:right}
 .wnav{display:flex;gap:6px;align-items:center;justify-content:space-between;margin-bottom:8px}
 .wnav button{background:var(--bg);color:var(--tx);border:1px solid var(--bd);border-radius:10px;padding:6px 10px;font:inherit;cursor:pointer}
+.bk.pend{background:var(--warnb)}.bk.pend .tt,.bk.pend .t{color:var(--warn)}
+.ch.pend{background:var(--warnb);color:var(--warn)}
+.acts{display:flex;gap:14px;margin-top:4px}
+button.yes{background:none;border:0;color:var(--ok);font:inherit;font-weight:700;cursor:pointer;padding:0}
 details summary{cursor:pointer;color:var(--pri);margin-top:14px}
 .empty{color:var(--mut);text-align:center;padding:12px}
 </style>
 </head>
 <body>
 <h1>🚗 Migun's Cars</h1>
+<div class="card" id="gate" hidden>
+  <h2>כניסה</h2>
+  <label for="code">קוד כניסה</label>
+  <input id="code" type="password" autocomplete="off" placeholder="הזינו את הקוד שקיבלתם">
+  <button class="pri" id="codeBtn">כניסה</button>
+  <div id="cmsg"></div>
+</div>
+<div id="app" hidden>
 <div id="warn"></div>
-<div id="adminBar" class="ok" hidden style="margin:0 0 12px">מצב מנהל <button class="lnk" id="logout" style="margin-inline-start:8px">יציאה</button></div>
+<div id="ownBar" class="ok" hidden style="margin:0 0 12px">מצב בעל רכב · <button class="lnk" id="ownNotif" style="margin-inline-start:6px">🔔 התראות בפלאפון</button> · <button class="lnk" id="ownOut">ניתוק מכשיר</button></div>
+<div class="card" id="notifBox" hidden><h2>🔔 התראות בפלאפון</h2><div id="notifBody"></div></div>
+<div id="adminBar" class="ok" hidden style="margin:0 0 12px">מצב מנהל <button class="lnk" id="logout" style="margin-inline-start:8px">ניתוק מכשיר</button></div>
 
 <button class="pri" id="weekBtn" style="margin:0 0 12px">📅 תצוגת שבוע</button>
 <div class="card" id="weekCard" hidden>
   <div class="wnav"><button id="wPrev">‹ הקודם</button><b id="wRange"></b><button id="wNext">הבא ›</button></div>
   <div class="wkw" id="week"></div>
   <div style="margin-top:8px"><button class="lnk" id="wToday">חזרה להיום</button> <span class="m" style="color:var(--mut);font-size:13px">· לחיצה על תא פנוי ממלאת את טופס השריון</span></div>
+</div>
+
+<div class="card" id="apprCard" hidden>
+  <h2>בקשות לאישור</h2>
+  <div id="appr"></div>
 </div>
 
 <div class="card">
@@ -71,6 +90,10 @@ details summary{cursor:pointer;color:var(--pri);margin-top:14px}
     <div class="row">
       <div><label for="vn">שם / דגם</label><input id="vn" placeholder="למשל: קורולה לבנה"></div>
       <div><label for="vp">מספר רישוי</label><input id="vp" inputmode="numeric" placeholder="12-345-67"></div>
+    </div>
+    <div class="row">
+      <div><label for="vo">בעלים (רכב אישי, אפשר להשאיר ריק)</label><input id="vo" placeholder="שם הבעלים"></div>
+      <div><label for="vk">קוד חיבור חד-פעמי לבעלים</label><input id="vk" placeholder="הבעלים יזין פעם אחת"></div>
     </div>
     <button class="pri" id="addBtn">הוסף</button>
     <div id="vmsg"></div>
@@ -85,6 +108,7 @@ details summary{cursor:pointer;color:var(--pri);margin-top:14px}
     <div><label for="ln">שם משפחה</label><input id="ln" autocomplete="family-name"></div>
   </div>
   <label for="vsel">רכב</label><select id="vsel"></select>
+  <div id="ownNote" class="warn" hidden style="margin:8px 0 0"></div>
   <div class="row">
     <div><label for="st">מתאריך ושעה</label><input type="datetime-local" id="st"></div>
     <div><label for="en">עד תאריך ושעה</label><input type="datetime-local" id="en"></div>
@@ -100,12 +124,18 @@ details summary{cursor:pointer;color:var(--pri);margin-top:14px}
 </div>
 
 <div style="text-align:center;margin-bottom:20px">
-  <button class="lnk" id="loginToggle">🔒 כניסת מנהל</button>
+  <button class="lnk" id="loginToggle">🔒 כניסת מנהל</button> <button class="lnk" id="ownToggle" style="margin-inline-start:12px">🔑 בעל רכב</button>
   <div id="loginBox" hidden style="margin-top:8px">
     <input type="password" id="apw" placeholder="סיסמת מנהל" style="max-width:240px">
     <button class="pri" id="loginBtn" style="max-width:240px">כניסה</button>
     <div id="lmsg"></div>
   </div>
+  <div id="ownBox" hidden style="margin-top:8px">
+    <input type="password" id="opw" placeholder="קוד החיבור מהמנהל" style="max-width:240px">
+    <button class="pri" id="ownBtn" style="max-width:240px">חבר את המכשיר</button>
+    <div id="omsg"></div>
+  </div>
+</div>
 </div>
 
 <script>
@@ -113,23 +143,45 @@ const $=id=>document.getElementById(id);
 let vehicles=[],bookings=[],sel=null,loaded=false;
 const LS={get(k){try{return localStorage.getItem(k)}catch(e){return null}},set(k,v){try{localStorage.setItem(k,v)}catch(e){}}};
 let uid=LS.get('vh-uid');if(!uid){uid='u'+Math.random().toString(36).slice(2)+Date.now().toString(36);LS.set('vh-uid',uid)}
-let adminPw=null;try{adminPw=sessionStorage.getItem('vh-admin')}catch(e){}
+let accessCode=LS.get('vh-code')||'',ownerIds=[],ownerTopics=[];
+let adminPw=null;
 const API='https://script.google.com/macros/s/AKfycbzZXcxNqyLfKRhc4Q-pSzvjT634ubf3UR9uuMiPX3IRIPdZmQmsPNirC4S07QVC2okM/exec';
 const call=async(fn,...a)=>{
   const r=fn==='getData'
-    ?await fetch(API+'?action=data',{credentials:'omit'})
-    :await fetch(API,{method:'POST',credentials:'omit',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({action:fn,args:a})});
+    ?await fetch(API+'?action=data&code='+encodeURIComponent(accessCode)+'&uid='+encodeURIComponent(uid),{credentials:'omit'})
+    :await fetch(API,{method:'POST',credentials:'omit',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({action:fn,args:a,code:accessCode})});
   const d=await r.json();
+  if(d&&d.ok===false&&d.error==='access'){showGate();throw new Error('access')}
   if(d&&d.ok===false&&d.error&&fn==='getData')throw new Error(d.error);
   return d;
 };
+function showGate(){accessCode='';LS.set('vh-code','');$('gate').hidden=false;$('app').hidden=true}
+function enterApp(){$('gate').hidden=true;$('app').hidden=false}
+function applyData(d){
+  vehicles=d.vehicles.sort((a,b)=>a.createdAt-b.createdAt);bookings=d.bookings;loaded=true;
+  ownerIds=d.myVehicles||[];ownerTopics=d.myTopics||[];adminPw=d.isAdmin?'dev:'+uid:null;
+  LS.set('vh-cache',JSON.stringify({vehicles,bookings,ownerIds,ownerTopics,isAdmin:!!d.isAdmin}));
+  $('warn').textContent='';render();
+}
+async function enter(){
+  const c=$('code').value.trim();$('cmsg').textContent='';if(!c)return;
+  accessCode=c;$('codeBtn').disabled=true;$('codeBtn').textContent='בודק…';
+  try{
+    const d=await call('getData');
+    LS.set('vh-code',c);$('code').value='';enterApp();applyData(d);
+  }catch(e){
+    accessCode='';
+    $('cmsg').appendChild(el('div','alert',e&&e.message==='access'?'קוד שגוי.':'שגיאת תקשורת, נסו שוב.'));
+  }
+  $('codeBtn').disabled=false;$('codeBtn').textContent='כניסה';
+}
 const fmt=ms=>new Date(Number(ms)).toLocaleString('he-IL',{weekday:'short',day:'numeric',month:'numeric',hour:'2-digit',minute:'2-digit'});
 const dayKey=ms=>{const d=new Date(ms);return d.getFullYear()+'-'+d.getMonth()+'-'+d.getDate()};
 const hm=ms=>new Date(Number(ms)).toLocaleTimeString('he-IL',{hour:'2-digit',minute:'2-digit',hour12:false});
 const sameDay=b=>dayKey(b.start)===dayKey(b.end);
 const dayLabel=ms=>{const d=new Date(Number(ms)),t=new Date(),f=x=>new Date(x.getFullYear(),x.getMonth(),x.getDate()).getTime();const diff=Math.round((f(d)-f(t))/864e5);const base=d.toLocaleDateString('he-IL',{weekday:'long',day:'numeric',month:'long'});return diff===0?'היום · '+base:diff===1?'מחר · '+base:diff===-1?'אתמול · '+base:base};
 const el=(t,c,txt)=>{const e=document.createElement(t);if(c)e.className=c;if(txt!=null)e.textContent=txt;return e};
-const vName=v=>v.name+(v.plate?' · '+v.plate:'');
+const vName=v=>v.name+(v.plate?' · '+v.plate:'')+(v.owner?' 🔑':'');
 function showMsg(kind,text){const m=$('msg');m.textContent='';if(text)m.appendChild(el('div',kind,text))}
 
 function render(){
@@ -137,7 +189,7 @@ function render(){
   const now=Date.now(),chips=$('chips');chips.textContent='';
   if(!vehicles.length)chips.appendChild(el('div','empty',loaded?(adminPw?'עדיין אין רכבים. הוסיפו את הרכב הראשון.':'המנהל עדיין לא הגדיר רכבים.'):'טוען…'));
   vehicles.forEach(v=>{
-    const cur=bookings.find(b=>b.vehicleId===v.id&&b.start<=now&&b.end>now);
+    const cur=bookings.find(b=>b.vehicleId===v.id&&b.status!=='pending'&&b.start<=now&&b.end>now);
     const b=el('button','chip'+(v.id===sel?' on':''));
     b.appendChild(el('div',null,vName(v)));
     b.appendChild(el('span','st '+(cur?'busy':'free'),cur?'בשימוש: '+cur.name:'פנוי עכשיו'));
@@ -147,8 +199,32 @@ function render(){
   const vs=$('vsel'),prev=vs.value;vs.textContent='';
   vehicles.forEach(v=>{const o=el('option',null,vName(v));o.value=v.id;vs.appendChild(o)});
   vs.value=vehicles.find(v=>v.id===prev)?prev:(sel||'');
+  const ov=vehicles.find(x=>x.id===$('vsel').value);
+  const needAppr=!!(ov&&ov.owner&&!ownerIds.includes(ov.id));
+  $('ownNote').hidden=!needAppr;if(needAppr)$('ownNote').textContent='🔑 רכב אישי של '+ov.owner+'. השריון יישלח לאישורו.';
   const v=vehicles.find(x=>x.id===sel);
   $('logTitle').textContent=v?'יומן פעילות: '+vName(v):'יומן פעילות';
+  const isOwner=ownerIds.length>0;
+  $('ownBar').hidden=!isOwner;$('ownToggle').hidden=!!(isOwner||adminPw);if(isOwner||adminPw)$('ownBox').hidden=true;
+  if(!isOwner)$('notifBox').hidden=true;
+  const canAppr=!!(adminPw||isOwner);
+  $('apprCard').hidden=!canAppr;
+  const apEl=$('appr');apEl.textContent='';
+  if(canAppr){
+    const pl=bookings.filter(b=>b.status==='pending'&&(adminPw?vehicles.some(x=>x.id===b.vehicleId&&x.owner):ownerIds.includes(b.vehicleId))).sort((x,y)=>x.start-y.start);
+    if(!pl.length)apEl.appendChild(el('div','empty','אין בקשות ממתינות.'));
+    pl.forEach(b=>{
+      const vv=vehicles.find(x=>x.id===b.vehicleId),r=el('div','bk pend'),tm=el('div','tm');
+      tm.appendChild(el('div','tt',sameDay(b)?hm(b.start)+' – '+hm(b.end):hm(b.start)+' ←'));
+      tm.appendChild(el('div','m',sameDay(b)?dayLabel(b.start):'עד '+fmt(b.end)));
+      const bd=el('div','bd2');
+      bd.appendChild(el('div','t',(vv?vv.name+' · ':'')+b.name));
+      bd.appendChild(el('div','m',b.activity));
+      const ac=el('div','acts'),y=el('button','yes','✓ אשר'),n=el('button','del','✕ דחה');
+      y.onclick=()=>decide(b,'approve');n.onclick=()=>decide(b,'reject');ac.appendChild(y);ac.appendChild(n);bd.appendChild(ac);
+      r.appendChild(tm);r.appendChild(bd);apEl.appendChild(r);
+    });
+  }
   $('adminBar').hidden=!adminPw;$('adminVeh').hidden=!adminPw;
   $('loginToggle').hidden=!!adminPw;if(adminPw)$('loginBox').hidden=true;
   $('formCard').hidden=!vehicles.length;
@@ -158,15 +234,16 @@ function render(){
   const mine=bookings.filter(b=>b.vehicleId===sel);
   if(!mine.length)log.appendChild(el('div','empty','אין עדיין שריונות לרכב הזה.'));
   const row=b=>{
-    const r=el('div','bk'+(b.end<now?' past':b.start<=now?' live':''));
+    const pend=b.status==='pending';
+    const r=el('div','bk'+(pend?' pend':b.end<now?' past':b.start<=now?' live':''));
     const tm=el('div','tm');
     tm.appendChild(el('div','tt',sameDay(b)?hm(b.start)+' – '+hm(b.end):hm(b.start)+' ←'));
     if(!sameDay(b))tm.appendChild(el('div','m','עד '+fmt(b.end)));
     r.appendChild(tm);
     const bd=el('div','bd2');
-    bd.appendChild(el('div','t',b.name+(b.start<=now&&b.end>now?' · בשימוש עכשיו':'')));
+    bd.appendChild(el('div','t',b.name+(pend?' · ממתין לאישור הבעלים':(b.start<=now&&b.end>now?' · בשימוש עכשיו':''))));
     bd.appendChild(el('div','m',b.activity));
-    if(adminPw||b.userId===uid){const d=el('button','del',adminPw&&b.userId!==uid?'מחיקת שריון':'ביטול השריון שלי');d.onclick=()=>cancel(b.id);bd.appendChild(d)}
+    if(adminPw||b.mine){const d=el('button','del',adminPw&&!b.mine?'מחיקת שריון':'ביטול השריון שלי');d.onclick=()=>cancel(b.id);bd.appendChild(d)}
     r.appendChild(bd);return r;
   };
   const up=mine.filter(b=>b.end>=now).sort((x,y)=>x.start-y.start);
@@ -210,8 +287,8 @@ function renderWeek(){
       if(!list.length)td.textContent='פנוי';
       list.forEach(b=>{
         const a=Math.max(b.start,ds),z=Math.min(b.end,de);
-        const c=el('div','ch');c.appendChild(el('b',null,hm(a)+' – '+(z>=de?'24:00':hm(z))));
-        c.appendChild(document.createTextNode(b.name));td.appendChild(c);
+        const c=el('div','ch'+(b.status==='pending'?' pend':''));c.appendChild(el('b',null,hm(a)+' – '+(z>=de?'24:00':hm(z))));
+        c.appendChild(document.createTextNode(b.name+(b.status==='pending'?' · ממתין':'')));td.appendChild(c);
       });
       td.onclick=()=>{
         sel=v.id;$('vsel').value=v.id;
@@ -232,10 +309,11 @@ async function refresh(){
   try{
     const d=await call('getData');
     if(pending>0||seq!==rseq)return;
-    vehicles=d.vehicles.sort((a,b)=>a.createdAt-b.createdAt);bookings=d.bookings;loaded=true;
-    LS.set('vh-cache',JSON.stringify({vehicles,bookings}));
-    $('warn').textContent='';render();
-  }catch(e){$('warn').textContent='';$('warn').appendChild(el('div','warn','לא ניתן לטעון נתונים כרגע. מנסה שוב…'))}
+    applyData(d);
+  }catch(e){
+    if(e&&e.message==='access')return;
+    $('warn').textContent='';$('warn').appendChild(el('div','warn','לא ניתן לטעון נתונים כרגע. מנסה שוב…'));
+  }
 }
 
 async function cancel(id){
@@ -254,33 +332,84 @@ async function delVehicle(v){
   catch(e){vehicles=ov;bookings=ob;render()}
   pending--;refresh();
 }
+async function decide(b,dec){
+  if(dec==='reject'&&!confirm('לדחות את הבקשה?'))return;
+  const old=bookings;
+  bookings=dec==='approve'?bookings.map(x=>x.id===b.id?Object.assign({},x,{status:'approved'}):x):bookings.filter(x=>x.id!==b.id);
+  render();pending++;
+  try{const r=await call('decideBooking',b.id,dec,uid,adminPw);if(!r||!r.ok)throw 0}
+  catch(e){bookings=old;render();try{alert('הפעולה נכשלה, נסו שוב.')}catch(_){}}
+  pending--;refresh();
+}
+async function ownLogin(){
+  const pin=$('opw').value.trim(),om=$('omsg');om.textContent='';if(!pin)return;
+  $('ownBtn').disabled=true;$('ownBtn').textContent='מחבר…';
+  try{
+    const r=await call('linkOwner',pin,uid);
+    if(r&&r.ok){$('opw').value='';await refresh();$('ownBox').hidden=true;if(ownerTopics.length)showNotif()}
+    else om.appendChild(el('div','alert','קוד שגוי.'));
+  }catch(e){if(!e||e.message!=='access')om.appendChild(el('div','alert','החיבור נכשל, נסו שוב.'))}
+  $('ownBtn').disabled=false;$('ownBtn').textContent='חבר את המכשיר';
+}
+async function ownLogout(){
+  if(!confirm('לנתק את המכשיר הזה כבעל רכב?'))return;
+  const old=ownerIds;ownerIds=[];ownerTopics=[];render();
+  try{await call('unlinkOwner',uid)}catch(e){ownerIds=old;render()}
+  refresh();
+}
+function showNotif(){
+  const box=$('notifBox'),body=$('notifBody');body.textContent='';
+  box.hidden=false;
+  const p=(t)=>{const d=el('div',null,t);d.style.margin='6px 0';return d};
+  body.appendChild(p('כך תקבלו הודעה בפלאפון כשמבקשים את הרכב שלכם:'));
+  body.appendChild(p('1. התקינו את האפליקציה החינמית ntfy מ-App Store או מ-Google Play.'));
+  body.appendChild(p('2. פתחו אותה, לחצו על + והזינו את שם הנושא הבא (בלי רווחים):'));
+  ownerTopics.filter(t=>t.topic).forEach(t=>{
+    const w=el('div');w.style.margin='6px 0';
+    w.appendChild(el('div','m',t.name));
+    const i=document.createElement('input');i.readOnly=true;i.value=t.topic;i.style.direction='ltr';i.onclick=()=>i.select();w.appendChild(i);
+    body.appendChild(w);
+  });
+  body.appendChild(p('3. לחצו על הכפתור לבדיקה, ואמורה להגיע הודעה:'));
+  const b=el('button','pri','שלחו לי הודעת בדיקה');b.style.marginTop='4px';
+  b.onclick=async()=>{b.disabled=true;try{const r=await call('pushTest',uid);b.textContent=r&&r.ok?'נשלחה ✓ (בדקו בפלאפון)':'לא נשלחה'}catch(e){b.textContent='נכשל'}b.disabled=false};
+  body.appendChild(b);
+  const x=el('button','lnk','סגירה');x.style.marginTop='10px';x.onclick=()=>{box.hidden=true};body.appendChild(x);
+  box.scrollIntoView({behavior:'smooth'});
+}
 async function login(){
   const pw=$('apw').value;$('lmsg').textContent='';
   try{
-    if(await call('checkAdmin',pw)){adminPw=pw;try{sessionStorage.setItem('vh-admin',pw)}catch(e){}$('apw').value='';render()}
+    if(await call('adminLogin',pw,uid)){adminPw='dev:'+uid;$('apw').value='';render();refresh()}
     else $('lmsg').appendChild(el('div','alert','סיסמה שגויה.'));
   }catch(e){$('lmsg').appendChild(el('div','alert','הכניסה נכשלה, נסו שוב.'))}
 }
-function logout(){adminPw=null;try{sessionStorage.removeItem('vh-admin')}catch(e){}render()}
+async function logout(){
+  if(!confirm('לנתק את המכשיר הזה ממצב מנהל?'))return;
+  const old=adminPw;adminPw=null;render();
+  try{await call('adminLogout',uid)}catch(e){adminPw=old;render()}
+  refresh();
+}
 async function addVehicle(){
-  const name=$('vn').value.trim(),plate=$('vp').value.trim(),vm=$('vmsg');vm.textContent='';
+  const name=$('vn').value.trim(),plate=$('vp').value.trim(),owner=$('vo').value.trim(),opin=$('vk').value.trim(),vm=$('vmsg');vm.textContent='';
   if(!name){vm.appendChild(el('div','alert','כתבו שם לרכב.'));return}
-  const tmp={id:'tmp'+Date.now(),name,plate,createdAt:Date.now()};
+  if(owner&&!opin){vm.appendChild(el('div','alert','לרכב אישי חובה להגדיר קוד אישור לבעלים.'));return}
+  const tmp={id:'tmp'+Date.now(),name,plate,owner,createdAt:Date.now()};
   vehicles=[...vehicles,tmp];sel=tmp.id;render();
   $('addBtn').disabled=true;$('addBtn').textContent='מוסיף…';pending++;
   const fail=m=>{vehicles=vehicles.filter(v=>v.id!==tmp.id);render();vm.appendChild(el('div','alert',m))};
   try{
-    const r=await call('addVehicle',name,plate,adminPw);
+    const r=await call('addVehicle',name,plate,adminPw,owner,opin);
     if(r&&r.ok){
       const t=vehicles.find(v=>v.id===tmp.id);if(t&&r.id){t.id=r.id;if(sel===tmp.id)sel=r.id}
-      $('vn').value='';$('vp').value='';$('addBox').hidden=true;render();
+      $('vn').value='';$('vp').value='';$('vo').value='';$('vk').value='';$('addBox').hidden=true;render();
     }else fail(r&&r.error==='אין הרשאה'?'הסיסמה שהוזנה לא תואמת לסיסמה ב-Code.gs המפורסם. ודאו שפרסמתם גרסה חדשה (New version), צאו ממצב מנהל ונכנסו שוב.':(r&&r.error)||'ההוספה נכשלה.');
   }catch(e){fail('שגיאת תקשורת: '+(e&&e.message?e.message:'נסו שוב')+'. ודאו שהפרסום מעודכן.')}
   pending--;$('addBtn').disabled=false;$('addBtn').textContent='הוסף';refresh();
 }
 
 function showConflict(c){
-  const m='⛔ הרכב לא זמין בזמן הזה. הוא משוריין ל'+c.name+' מ-'+fmt(c.start)+' עד '+fmt(c.end)+'.';
+  const m='⛔ הרכב לא זמין בזמן הזה. הוא '+(c.pending||c.status==='pending'?'מבוקש (ממתין לאישור) על ידי ':'משוריין ל')+c.name+' מ-'+fmt(c.start)+' עד '+fmt(c.end)+'.';
   showMsg('alert',m);try{alert(m)}catch(_){}
 }
 
@@ -297,28 +426,35 @@ async function book(){
   LS.set('vh-fn',fn);LS.set('vh-ln',ln);
   const local=bookings.find(b=>b.vehicleId===vid&&s<b.end&&e>b.start);
   if(local)return showConflict(local);
-  const tmp={id:'tmp'+Date.now(),vehicleId:vid,name:fn+' '+ln,userId:uid,start:s,end:e,activity:act,createdAt:Date.now()};
-  bookings=[...bookings,tmp];sel=vid;render();showMsg('ok','משריין…');
-  $('book').disabled=true;$('book').textContent='משריין…';pending++;
+  const bv=vehicles.find(x=>x.id===vid);
+  const tmp={id:'tmp'+Date.now(),vehicleId:vid,name:fn+' '+ln,mine:true,status:bv&&bv.owner&&!ownerIds.includes(vid)?'pending':'approved',start:s,end:e,activity:act,createdAt:Date.now()};
+  bookings=[...bookings,tmp];sel=vid;render();showMsg('ok',tmp.status==='pending'?'שולח בקשה…':'משריין…');
+  $('book').disabled=true;$('book').textContent='שולח…';pending++;
   const drop=()=>{bookings=bookings.filter(b=>b.id!==tmp.id);render()};
   try{
     const r=await call('addBooking',{vehicleId:vid,name:tmp.name,userId:uid,start:s,end:e,activity:act});
     if(r.conflict){drop();showConflict(r.conflict)}
-    else if(r.ok){const t=bookings.find(x=>x.id===tmp.id);if(t&&r.id)t.id=r.id;$('act').value='';showMsg('ok','✓ הרכב שוריין בהצלחה.');render()}
+    else if(r.ok){const t=bookings.find(x=>x.id===tmp.id);if(t){if(r.id)t.id=r.id;if(r.status)t.status=r.status}$('act').value='';showMsg('ok',r.status==='pending'?'✓ הבקשה נשלחה לאישור הבעלים. היא תופיע כממתינה עד שיאשר.':'✓ הרכב שוריין בהצלחה.');render()}
     else{drop();showMsg('alert',r.error||'השריון נכשל.')}
   }catch(err){drop();showMsg('alert','השריון נכשל. נסו שוב.')}
   pending--;$('book').disabled=false;$('book').textContent='שריין';refresh();
 }
 
 $('loginToggle').onclick=()=>{$('loginBox').hidden=!$('loginBox').hidden};$('loginBtn').onclick=login;$('logout').onclick=logout;
+$('codeBtn').onclick=enter;$('code').onkeydown=e=>{if(e.key==='Enter')enter()};
+$('ownToggle').onclick=()=>{$('ownBox').hidden=!$('ownBox').hidden};$('ownBtn').onclick=ownLogin;$('ownOut').onclick=ownLogout;$('ownNotif').onclick=showNotif;
 $('weekBtn').onclick=()=>{weekOpen=!weekOpen;renderWeek()};
 $('wPrev').onclick=()=>{weekOff--;renderWeek()};$('wNext').onclick=()=>{weekOff++;renderWeek()};$('wToday').onclick=()=>{weekOff=0;renderWeek()};
 $('addToggle').onclick=()=>{$('addBox').hidden=!$('addBox').hidden};
 $('addBtn').onclick=addVehicle;$('book').onclick=book;
 $('vsel').onchange=()=>{sel=$('vsel').value;render()};
 $('fn').value=LS.get('vh-fn')||'';$('ln').value=LS.get('vh-ln')||'';
-try{const c=JSON.parse(LS.get('vh-cache')||'null');if(c&&c.vehicles){vehicles=c.vehicles;bookings=c.bookings;loaded=true}}catch(e){}
-render();refresh();setInterval(refresh,20000);
+if(accessCode){
+  enterApp();
+  try{const c=JSON.parse(LS.get('vh-cache')||'null');if(c&&c.vehicles){vehicles=c.vehicles;bookings=c.bookings;ownerIds=c.ownerIds||[];ownerTopics=c.ownerTopics||[];adminPw=c.isAdmin?'dev:'+uid:null;loaded=true}}catch(e){}
+  render();refresh();
+}else showGate();
+setInterval(()=>{if(accessCode)refresh()},20000);
 </script>
 </body>
 </html>
