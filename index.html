@@ -83,7 +83,7 @@ code.cmd{background:var(--bg);border:1px solid var(--bd);border-radius:6px;paddi
     </ol>
   </details>
 
-  <details class="helpSec">
+  <details class="helpSec" id="helpWa" hidden>
     <summary>📱 התראות וואטסאפ לבעלי רכבים (Green API)</summary>
     <ol class="helpList">
       <li><b>חיבור המכשיר לאפליקציה:</b> לוחצים בתחתית העמוד על <b>🔑 בעל / אחראי רכב</b> ומזינים את קוד החיבור החד-פעמי מהמנהל.</li>
@@ -92,7 +92,7 @@ code.cmd{background:var(--bg);border:1px solid var(--bd);border-radius:6px;paddi
     </ol>
   </details>
 
-  <details class="helpSec">
+  <details class="helpSec" id="helpTg" hidden>
     <summary>✈️ התראות טלגרם לאחראי רכבים (Telegram Bot)</summary>
     <ol class="helpList">
       <li><b>חיבור המכשיר לאפליקציה:</b> לוחצים בתחתית העמוד על <b>🔑 בעל / אחראי רכב</b> ומזינים את קוד החיבור החד-פעמי מהמנהל.</li>
@@ -288,6 +288,8 @@ function render(){
   $('logTitle').textContent=v?'יומן פעילות: '+vName(v):'יומן פעילות';
 
   const isOwner=ownerIds.length>0,isMgr=mgrIds.length>0,hasRole=isOwner||isMgr;
+  $('helpWa').hidden=!(adminPw||isOwner);
+  $('helpTg').hidden=!(adminPw||isOwner||isMgr);
   $('ownBar').hidden=!hasRole;
   $('ownRoleTxt').textContent=isOwner&&isMgr?'מצב בעל ואחראי רכב':isOwner?'מצב בעל רכב':'מצב אחראי רכב';
   $('ownToggle').hidden=!!(hasRole||adminPw);if(hasRole||adminPw)$('ownBox').hidden=true;
