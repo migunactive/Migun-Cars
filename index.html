@@ -497,7 +497,7 @@ function showNotif(){
             await o.User.PushSubscription.optIn();
             return 'granted';
           }
-          await o.Slidedown.promptPush();
+          await o.Notifications.requestPermission();
           return 'prompted';
         }),
         new Promise((_,reject)=>setTimeout(()=>reject(new Error(stage==='login'?'החיבור ל-OneSignal לא הסתיים תוך 20 שניות. בדקו טעינת SDK וחסימת רשת.':'OneSignal לא הציג את בקשת ההרשאה תוך 20 שניות. בדקו את הגדרות ה-Slidedown בלוח OneSignal.')),20000))
