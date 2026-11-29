@@ -63,6 +63,7 @@ details summary{cursor:pointer;color:var(--pri);margin-top:10px;font-size:14px}
 code.cmd{background:var(--bg);border:1px solid var(--bd);border-radius:6px;padding:2px 6px;font-size:13px;direction:ltr;display:inline-block}
 .empty{color:var(--mut);text-align:center;padding:12px}
 </style>
+<script src="https://cdn.onesignal.com/sdks/web/v16/OneSignalSDK.page.js" defer></script>
 </head>
 <body>
 <div class="hdr">
@@ -89,6 +90,7 @@ code.cmd{background:var(--bg);border:1px solid var(--bd);border-radius:6px;paddi
       <li><b>חיבור המכשיר לאפליקציה:</b> בעלים ואחראי רכב לוחצים בתחתית העמוד על <b>🔑 בעל / אחראי רכב</b> ומזינים את קוד החיבור החד-פעמי מהמנהל. מנהל מערכת נכנס דרך <b>🔒 כניסת מנהל</b> ולוחץ על <b>🔔 התראות</b> שבסרגל המנהל.</li>
       <li><b>חיבור הבוט בטלגרם:</b> פותחים שיחה עם הבוט <a href="https://t.me/MigunCarsBot" target="_blank" rel="noopener" dir="ltr">@MigunCarsBot</a> ולוחצים <b>Start</b> (או שולחים <code class="cmd">/start</code>).</li>
       <li><b>קישור אוטומטי:</b> חוזרים לאפליקציה, לוחצים למעלה על <b>🔔 התראות</b> ואז על <b>🔍 זהה ושמור מטלגרם</b> — המזהה נשמר אוטומטית וניתן לבדוק עם הודעת בדיקה.</li>
+      <li><b>התראות Push:</b> לוחצים על <b>הגדרות התראות</b> ומפעילים Push במכשיר. אפשר לקבל Push במקביל לטלגרם, גם כשהאתר סגור.</li>
     </ol>
   </details>
 
@@ -115,6 +117,7 @@ code.cmd{background:var(--bg);border:1px solid var(--bd);border-radius:6px;paddi
 </div>
 <div id="app" hidden>
 <div id="warn"></div>
+<div class="ok" id="pushBar" hidden style="margin:0 0 12px">🔔 התראות למכשיר הזה · <button class="lnk" id="pushNotif">הגדרות התראות</button></div>
 <div id="ownBar" class="ok" hidden style="margin:0 0 12px"><span id="ownRoleTxt">מצב בעל רכב</span> · <button class="lnk" id="ownNotif" style="margin-inline-start:6px">🔔 התראות</button> · <button class="lnk" id="ownOut">ניתוק מכשיר</button></div>
 <div class="card" id="notifBox" hidden><h2>🔔 הגדרות התראה</h2><div id="notifBody"></div></div>
 <div id="adminBar" class="ok" hidden style="margin:0 0 12px">מצב מנהל · <button class="lnk" id="adminNotif" style="margin-inline-start:6px">🔔 התראות</button> · <button class="lnk" id="logout">ניתוק מכשיר</button></div>
@@ -214,6 +217,16 @@ let uid=LS.get('vh-uid');if(!uid){uid='u'+Math.random().toString(36).slice(2)+Da
 let accessCode=LS.get('vh-code')||'',ownerIds=[],mgrIds=[],notifTargets=[];
 let adminPw=null;
 const API='https://script.google.com/macros/s/AKfycby4onYMA98_RrSIS2qCRZTNibu_RbeqbPTVgQuljiNk8I-kytHL20O_pZThIN6817Zbbw/exec';
+// מזהה אפליקציית OneSignal הוא ציבורי. יש להחליף לאחר יצירת אפליקציה ב-OneSignal.
+const ONESIGNAL_APP_ID='b485ed19-cfee-47fa-8817-559cb0e1b1f6';
+window.OneSignalDeferred=window.OneSignalDeferred||[];
+const oneSignalConfigured=()=>ONESIGNAL_APP_ID&&ONESIGNAL_APP_ID!=='YOUR_ONESIGNAL_APP_ID';
+let oneSignalLoggedUid='';
+if(oneSignalConfigured())window.OneSignalDeferred.push(async function(OneSignal){
+  await OneSignal.init({appId:ONESIGNAL_APP_ID,serviceWorkerPath:'/Migun-Cars/OneSignalSDKWorker.js',serviceWorkerParam:{scope:'/Migun-Cars/'}});
+});
+function oneSignalTask(task){return new Promise((resolve,reject)=>{if(!oneSignalConfigured())return reject(new Error('יש להגדיר מזהה OneSignal בקובץ index.html'));window.OneSignalDeferred.push(async function(OneSignal){try{resolve(await task(OneSignal))}catch(e){reject(e)}})})}
+async function oneSignalLogin(){if(oneSignalConfigured()&&oneSignalLoggedUid!==uid)try{await oneSignalTask(o=>o.login(uid));oneSignalLoggedUid=uid}catch(e){}}
 const call=async(fn,...a)=>{
   const r=fn==='getData'
     ?await fetch(API+'?action=data&code='+encodeURIComponent(accessCode)+'&uid='+encodeURIComponent(uid),{credentials:'omit',cache:'no-store',redirect:'follow'})
@@ -233,7 +246,7 @@ function applyData(d){
   ownerIds=d.myVehicles||[];mgrIds=d.myManaged||[];notifTargets=d.myTopics||[];
   if(d.isAdmin!==undefined)adminPw=d.isAdmin?'dev:'+uid:null;
   LS.set('vh-cache',JSON.stringify({vehicles,bookings,ownerIds,mgrIds,notifTargets,isAdmin:!!d.isAdmin}));
-  $('warn').textContent='';render();
+  $('warn').textContent='';$('pushBar').hidden=false;oneSignalLogin();render();
 }
 async function enter(){
   const c=$('code').value.trim();$('cmsg').textContent='';if(!c)return;
@@ -455,6 +468,19 @@ function showNotif(){
   const box=$('notifBox'),body=$('notifBody');body.textContent='';
   box.hidden=false;
 
+  const pushBox=el('div','subBox');
+  pushBox.appendChild(el('div','t','🔔 התראות Push של Chrome / הדפדפן'));
+  pushBox.appendChild(el('div','m','הפעלת ההתראות במכשיר הזה תאפשר לקבל עדכונים גם כשהאפליקציה סגורה. יש לאשר את בקשת ההרשאה של הדפדפן.'));
+  const pushStatus=el('div','m','');pushStatus.style.marginTop='6px';
+  const pushBtn=el('button','pri','הפעל התראות Push במכשיר הזה');
+  pushBtn.onclick=async()=>{
+    pushBtn.disabled=true;pushStatus.textContent='מבקש הרשאה…';
+    try{await oneSignalTask(async o=>{await o.login(uid);await o.Slidedown.promptPush();});pushStatus.textContent='בקשת ההרשאה נפתחה. אשרו התראות בחלון הדפדפן.'}
+    catch(e){pushStatus.textContent=(e&&e.message)||'לא ניתן להפעיל כרגע. בדקו הרשאות דפדפן והגדרות OneSignal.'}
+    pushBtn.disabled=false;
+  };
+  pushBox.appendChild(pushBtn);pushBox.appendChild(pushStatus);body.appendChild(pushBox);
+
   notifTargets.forEach(t=>{
     const w=el('div','subBox');
     w.appendChild(el('div','t',t.name+(t.roleLabel?' ('+t.roleLabel+')':'')));
@@ -511,11 +537,11 @@ function showNotif(){
     b.disabled=true;testMsg.textContent='';
     try{
       const r=await call('pushTest',uid);
-      const ch=[];if(r&&r.tg)ch.push('טלגרם');
+      const ch=[];if(r&&r.tg)ch.push('טלגרם');if(r&&r.push)ch.push('Push');
       if(ch.length){b.textContent='נשלחה ל-'+ch.join(' ו-')+' ✓'}
       else{
         b.textContent='השליחה נכשלה';
-        const errs=[];if(r&&r.tgErr)errs.push('טלגרם: '+r.tgErr);
+        const errs=[];if(r&&r.tgErr)errs.push('טלגרם: '+r.tgErr);if(r&&r.pushErr)errs.push('Push: '+r.pushErr);
         if(errs.length)testMsg.textContent=errs.join(' · ');
       }
     }catch(e){b.textContent='נכשל'}
@@ -627,7 +653,7 @@ const toggleHelp=()=>{const c=$('helpCard');c.hidden=!c.hidden;$('helpBtn').text
 $('helpBtn').onclick=toggleHelp;$('helpClose').onclick=toggleHelp;
 $('loginToggle').onclick=()=>{$('loginBox').hidden=!$('loginBox').hidden};$('loginBtn').onclick=login;$('logout').onclick=logout;
 $('codeBtn').onclick=enter;$('code').onkeydown=e=>{if(e.key==='Enter')enter()};
-$('ownToggle').onclick=()=>{$('ownBox').hidden=!$('ownBox').hidden};$('ownBtn').onclick=ownLogin;$('ownOut').onclick=ownLogout;$('ownNotif').onclick=showNotif;$('adminNotif').onclick=showNotif;
+$('ownToggle').onclick=()=>{$('ownBox').hidden=!$('ownBox').hidden};$('ownBtn').onclick=ownLogin;$('ownOut').onclick=ownLogout;$('ownNotif').onclick=showNotif;$('adminNotif').onclick=showNotif;$('pushNotif').onclick=showNotif;
 let prevSt='';
 const syncEnd=()=>{const v=$('st').value;if(!v)return;const en=$('en').value;if(!en||en<v||en===prevSt)$('en').value=v;prevSt=v};
 $('st').addEventListener('input',syncEnd);$('st').addEventListener('change',syncEnd);
@@ -642,7 +668,7 @@ $('fn').value=LS.get('vh-fn')||'';$('ln').value=LS.get('vh-ln')||'';
 if(accessCode){
   enterApp();
   try{const c=JSON.parse(LS.get('vh-cache')||'null');if(c&&c.vehicles){vehicles=c.vehicles;bookings=c.bookings;ownerIds=c.ownerIds||[];mgrIds=c.mgrIds||[];notifTargets=c.notifTargets||[];adminPw=c.isAdmin?'dev:'+uid:null;loaded=true}}catch(e){}
-  render();refresh();
+  $('pushBar').hidden=false;oneSignalLogin();render();refresh();
 }else showGate();
 setInterval(()=>{if(accessCode&&!document.hidden)refresh()},20000);
 document.addEventListener('visibilitychange',()=>{if(accessCode&&!document.hidden)refresh()});
