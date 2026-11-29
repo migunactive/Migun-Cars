@@ -220,7 +220,7 @@ const API='https://script.google.com/macros/s/AKfycby4onYMA98_RrSIS2qCRZTNibu_Rb
 // מזהה אפליקציית OneSignal הוא ציבורי. יש להחליף לאחר יצירת אפליקציה ב-OneSignal.
 const ONESIGNAL_APP_ID='b485ed19-cfee-47fa-8817-559cb0e1b1f6';
 window.OneSignalDeferred=window.OneSignalDeferred||[];
-const oneSignalConfigured=()=>ONESIGNAL_APP_ID&&ONESIGNAL_APP_ID!=='b485ed19-cfee-47fa-8817-559cb0e1b1f6';
+const oneSignalConfigured=()=>!!ONESIGNAL_APP_ID&&ONESIGNAL_APP_ID!=='YOUR_ONESIGNAL_APP_ID';
 let oneSignalLoggedUid='';
 if(oneSignalConfigured())window.OneSignalDeferred.push(async function(OneSignal){
   await OneSignal.init({appId:ONESIGNAL_APP_ID,serviceWorkerPath:'/Migun-Cars/OneSignalSDKWorker.js',serviceWorkerParam:{scope:'/Migun-Cars/'}});
