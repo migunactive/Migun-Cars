@@ -9,7 +9,8 @@
 @media (prefers-color-scheme:dark){:root{--bg:#111418;--card:#1a1f26;--tx:#eef1f5;--mut:#9aa4b2;--bd:#2c333d;--pri:#5b8def;--prt:#0b1220;--ok:#4ade80;--okb:#14301f;--bad:#f87171;--badb:#3b1616;--warn:#fbbf24;--warnb:#3a2b0b}}
 *{box-sizing:border-box}
 body{margin:0 auto;background:var(--bg);color:var(--tx);font:16px/1.45 system-ui,-apple-system,"Segoe UI",Arial,sans-serif;padding:14px;max-width:640px}
-h1{font-size:20px;margin:4px 0 12px}h2{font-size:16px;margin:0 0 8px}
+.hdr{display:flex;justify-content:space-between;align-items:center;margin:4px 0 12px}
+h1{font-size:20px;margin:0}h2{font-size:16px;margin:0 0 8px}
 .card{background:var(--card);border:1px solid var(--bd);border-radius:14px;padding:12px;margin-bottom:12px}
 .chips{display:flex;gap:8px;overflow-x:auto;padding-bottom:4px}
 .chip{flex:0 0 auto;border:1px solid var(--bd);background:var(--card);color:var(--tx);border-radius:12px;padding:8px 12px;font:inherit;cursor:pointer;text-align:start}
@@ -19,6 +20,7 @@ h1{font-size:20px;margin:4px 0 12px}h2{font-size:16px;margin:0 0 8px}
 label{display:block;font-size:13px;color:var(--mut);margin:8px 0 3px}
 input,textarea,select{width:100%;font:inherit;color:var(--tx);background:var(--bg);border:1px solid var(--bd);border-radius:10px;padding:10px}
 .row{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.subBox{border-top:1px solid var(--bd);margin-top:10px;padding-top:4px}
 button.pri{width:100%;margin-top:12px;background:var(--pri);color:var(--prt);border:0;border-radius:12px;padding:12px;font:inherit;font-weight:700;cursor:pointer}
 button.pri:disabled{opacity:.6}
 button.lnk{background:none;border:0;color:var(--pri);font:inherit;cursor:pointer;padding:0}
@@ -52,12 +54,64 @@ table.wk{border-collapse:separate;border-spacing:0;min-width:780px;width:100%}
 .ch.pend{background:var(--warnb);color:var(--warn)}
 .acts{display:flex;gap:14px;margin-top:4px}
 button.yes{background:none;border:0;color:var(--ok);font:inherit;font-weight:700;cursor:pointer;padding:0}
-details summary{cursor:pointer;color:var(--pri);margin-top:14px}
+details summary{cursor:pointer;color:var(--pri);margin-top:10px;font-size:14px}
+.helpSec{border-top:1px solid var(--bd);padding:8px 0;margin-top:6px}
+.helpSec:first-of-type{border-top:0;margin-top:0;padding-top:2px}
+.helpSec summary{margin-top:0;font-weight:600}
+.helpList{margin:8px 0 2px;padding-inline-start:20px;font-size:14px;line-height:1.55}
+.helpList li{margin-bottom:4px}
+code.cmd{background:var(--bg);border:1px solid var(--bd);border-radius:6px;padding:2px 6px;font-size:13px;direction:ltr;display:inline-block}
 .empty{color:var(--mut);text-align:center;padding:12px}
 </style>
 </head>
 <body>
-<h1>🚗 Migun's Cars</h1>
+<div class="hdr">
+  <h1>🚗 Migun's Cars</h1>
+  <button class="iconBtn" id="helpBtn" hidden>❓ הדרכה</button>
+</div>
+
+<div class="card" id="helpCard" hidden>
+  <h2>📖 מדריך שימוש באפליקציה</h2>
+
+  <details class="helpSec" open>
+    <summary>🚗 איך משריינים ומבטלים רכב?</summary>
+    <ol class="helpList">
+      <li><b>בדיקת זמינות:</b> בוחרים רכב מהכרטיסיות למעלה (ירוק = פנוי עכשיו, אדום = בשימוש) או לוחצים על <b>📅 תצוגת שבוע</b> ולוחצים על יום פנוי.</li>
+      <li><b>מילוי טופס השריון:</b> מזינים שם פרטי ומשפחה (נשמרים אוטומטית לפעמים הבאות), בוחרים תאריך ושעת התחלה וסיום, כותבים את מטרת הנסיעה ולוחצים <b>שריין</b>.</li>
+      <li><b>רכב אישי (עם סמל 🔑):</b> השריון נשלח אוטומטית לאישור בעל הרכב ומופיע בכתום כ״ממתין לאישור״ עד שיאשר.</li>
+      <li><b>ביטול שריון:</b> ביומן הפעילות של הרכב למטה לוחצים על <b>ביטול השריון שלי</b> מתחת לשריון הרלוונטי.</li>
+    </ol>
+  </details>
+
+  <details class="helpSec">
+    <summary>📲 חיבור והגדרת התראות וואטסאפ חינם (לבעלי ואחראי רכבים)</summary>
+    <ol class="helpList">
+      <li><b>חיבור המכשיר לאפליקציה:</b> לוחצים בתחתית העמוד על <b>🔑 בעל / אחראי רכב</b>, מזינים את קוד החיבור החד-פעמי שקיבלתם מהמנהל ולוחצים <b>חבר את המכשיר</b>.</li>
+      <li><b>הפעלת הבוט החינמי CallMeBot (חד-פעמי):</b> נכנסים לאתר <a href="https://www.callmebot.com/blog/free-api-whatsapp-messages/" target="_blank" rel="noopener">callmebot.com</a> כדי לראות את מספר הבוט הפעיל (<span dir="ltr">+34...</span>), שומרים אותו באנשי הקשר ושולחים לו בוואטסאפ את ההודעה המדויקת:
+        <div class="copyRow" style="margin:6px 0">
+          <code class="cmd">I allow callmebot to send me messages</code>
+          <button type="button" class="iconBtn" id="copyBotMsg">📋 העתק</button>
+        </div>
+        תוך כדקה תתקבל הודעה חוזרת מהבוט עם קוד <b>APIKEY</b>.
+      </li>
+      <li><b>שמירה באפליקציה:</b> לוחצים למעלה על <b>🔔 התראות</b>, מזינים את מספר הטלפון (למשל <span dir="ltr">0501234567</span>) ואת ה-<b>APIKEY</b>, לוחצים <b>💾 שמור מספר ומפתח</b> ואז <b>📲 שלחו לי הודעת בדיקה לוואטסאפ</b>.</li>
+    </ol>
+  </details>
+
+  <details class="helpSec">
+    <summary>🔒 ניהול רכבים ואישורים (למנהל)</summary>
+    <ul class="helpList">
+      <li><b>כניסת מנהל:</b> דרך הכפתור <b>🔒 כניסת מנהל</b> בתחתית המסך (המכשיר נשאר מחובר).</li>
+      <li><b>הוספה ועריכה:</b> ניתן להוסיף רכבים חדשים או ללחוץ על <b>✏️ עריכת הרכב הנבחר</b> כדי לשנות פרטים בלי למחוק שריונות קיימים.</li>
+      <li><b>בעלים מול אחראי רכב:</b> <b>בעלים</b> נדרש לאשר כל שריון; <b>אחראי רכב</b> מקבל התראות וואטסאפ על שריונים וביטולים בלי לעכב את השריון.</li>
+    </ul>
+  </details>
+
+  <div style="margin-top:10px;text-align:end">
+    <button class="lnk" id="helpClose">✕ סגור הדרכה</button>
+  </div>
+</div>
+
 <div class="card" id="gate" hidden>
   <h2>כניסה</h2>
   <label for="code">קוד כניסה</label>
@@ -67,8 +121,8 @@ details summary{cursor:pointer;color:var(--pri);margin-top:14px}
 </div>
 <div id="app" hidden>
 <div id="warn"></div>
-<div id="ownBar" class="ok" hidden style="margin:0 0 12px"><span id="ownRoleTxt">מצב בעל רכב</span> · <button class="lnk" id="ownNotif" style="margin-inline-start:6px">🔔 התראות בפלאפון</button> · <button class="lnk" id="ownOut">ניתוק מכשיר</button></div>
-<div class="card" id="notifBox" hidden><h2>🔔 התראות בפלאפון</h2><div id="notifBody"></div></div>
+<div id="ownBar" class="ok" hidden style="margin:0 0 12px"><span id="ownRoleTxt">מצב בעל רכב</span> · <button class="lnk" id="ownNotif" style="margin-inline-start:6px">🔔 התראות</button> · <button class="lnk" id="ownOut">ניתוק מכשיר</button></div>
+<div class="card" id="notifBox" hidden><h2>🔔 התראות בוואטסאפ (CallMeBot)</h2><div id="notifBody"></div></div>
 <div id="adminBar" class="ok" hidden style="margin:0 0 12px">מצב מנהל <button class="lnk" id="logout" style="margin-inline-start:8px">ניתוק מכשיר</button></div>
 
 <button class="pri" id="weekBtn" style="margin:0 0 12px">📅 תצוגת שבוע</button>
@@ -96,14 +150,26 @@ details summary{cursor:pointer;color:var(--pri);margin-top:14px}
       <div><label for="vn">שם / דגם</label><input id="vn" placeholder="למשל: קורולה לבנה"></div>
       <div><label for="vp">מספר רישוי</label><input id="vp" inputmode="numeric" placeholder="12-345-67"></div>
     </div>
-    <div class="row">
-      <div><label for="vo">בעלים (נדרש אישור לשריון)</label><input id="vo" placeholder="שם הבעלים (אופציונלי)"></div>
-      <div><label for="vk" id="vkLbl">קוד חיבור חד-פעמי לבעלים</label><input id="vk" placeholder="הבעלים יזין פעם אחת"></div>
+    <div class="subBox">
+      <div class="row">
+        <div><label for="vo">בעלים (נדרש אישור לשריון)</label><input id="vo" placeholder="שם הבעלים (אופציונלי)"></div>
+        <div><label for="vk" id="vkLbl">קוד חיבור חד-פעמי לבעלים</label><input id="vk" placeholder="הבעלים יזין פעם אחת"></div>
+      </div>
+      <label for="vowa">וואטסאפ CallMeBot לבעלים (טלפון:APIKEY, אופציונלי)</label>
+      <input id="vowa" dir="ltr" placeholder="0501234567:123456">
     </div>
-    <div class="row">
-      <div><label for="vm">אחראי רכב (התראות ללא אישור)</label><input id="vm" placeholder="שם האחראי (אופציונלי)"></div>
-      <div><label for="vmk" id="vmkLbl">קוד חיבור חד-פעמי לאחראי</label><input id="vmk" placeholder="האחראי יזין פעם אחת"></div>
+    <div class="subBox">
+      <div class="row">
+        <div><label for="vm">אחראי רכב (התראות ללא אישור)</label><input id="vm" placeholder="שם האחראי (אופציונלי)"></div>
+        <div><label for="vmk" id="vmkLbl">קוד חיבור חד-פעמי לאחראי</label><input id="vmk" placeholder="האחראי יזין פעם אחת"></div>
+      </div>
+      <label for="vmwa">וואטסאפ CallMeBot לאחראי (טלפון:APIKEY, אופציונלי)</label>
+      <input id="vmwa" dir="ltr" placeholder="0501234567:123456">
     </div>
+    <details>
+      <summary>📖 איך מפיקים טלפון:APIKEY ב-CallMeBot?</summary>
+      <div class="m" style="margin-top:6px">שולחים למספר הבוט באתר <a href="https://www.callmebot.com/blog/free-api-whatsapp-messages/" target="_blank" rel="noopener">callmebot.com</a> את ההודעה <code class="cmd">I allow callmebot to send me messages</code> ומקבלים מפתח חוזר.</div>
+    </details>
     <div style="display:flex;gap:10px;align-items:center">
       <button class="pri" id="addBtn">הוסף</button>
       <button class="lnk" id="cancelVehBtn" style="margin-top:12px;padding:0 6px">ביטול</button>
@@ -157,18 +223,21 @@ const LS={get(k){try{return localStorage.getItem(k)}catch(e){return null}},set(k
 let uid=LS.get('vh-uid');if(!uid){uid='u'+Math.random().toString(36).slice(2)+Date.now().toString(36);LS.set('vh-uid',uid)}
 let accessCode=LS.get('vh-code')||'',ownerIds=[],mgrIds=[],ownerTopics=[];
 let adminPw=null;
-const API='https://script.google.com/macros/s/AKfycbwQne8rivGVwa4d8p9Im9QbSBCjtLzVeWwLAkpp3LyWtpXryKmzy5WckCR-qbMOmcdzdA/exec';
+const API='https://script.google.com/macros/s/AKfycby4onYMA98_RrSIS2qCRZTNibu_RbeqbPTVgQuljiNk8I-kytHL20O_pZThIN6817Zbbw/exec';
 const call=async(fn,...a)=>{
   const r=fn==='getData'
-    ?await fetch(API+'?action=data&code='+encodeURIComponent(accessCode)+'&uid='+encodeURIComponent(uid),{credentials:'omit'})
-    :await fetch(API,{method:'POST',credentials:'omit',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({action:fn,args:a,code:accessCode})});
-  const d=await r.json();
+    ?await fetch(API+'?action=data&code='+encodeURIComponent(accessCode)+'&uid='+encodeURIComponent(uid),{credentials:'omit',cache:'no-store',redirect:'follow'})
+    :await fetch(API,{method:'POST',credentials:'omit',redirect:'follow',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({action:fn,args:a,code:accessCode})});
+  if(!r.ok)throw new Error('HTTP '+r.status);
+  const txt=await r.text();
+  let d;
+  try{d=JSON.parse(txt)}catch(e){throw new Error('השרת החזיר תשובה לא תקינה (בדקו הרשאת Anyone בפרסום)')}
   if(d&&d.ok===false&&d.error==='access'){showGate();throw new Error('access')}
   if(d&&d.ok===false&&d.error&&fn==='getData')throw new Error(d.error);
   return d;
 };
-function showGate(){accessCode='';LS.set('vh-code','');$('gate').hidden=false;$('app').hidden=true}
-function enterApp(){$('gate').hidden=true;$('app').hidden=false}
+function showGate(){accessCode='';LS.set('vh-code','');$('gate').hidden=false;$('app').hidden=true;$('helpBtn').hidden=true;$('helpCard').hidden=true;$('helpBtn').textContent='❓ הדרכה'}
+function enterApp(){$('gate').hidden=true;$('app').hidden=false;$('helpBtn').hidden=false}
 function applyData(d){
   vehicles=d.vehicles.sort((a,b)=>a.createdAt-b.createdAt);bookings=d.bookings;loaded=true;
   ownerIds=d.myVehicles||[];mgrIds=d.myManaged||[];ownerTopics=d.myTopics||[];
@@ -184,7 +253,7 @@ async function enter(){
     LS.set('vh-code',c);$('code').value='';enterApp();applyData(d);
   }catch(e){
     accessCode='';
-    $('cmsg').appendChild(el('div','alert',e&&e.message==='access'?'קוד שגוי.':'שגיאת תקשורת, נסו שוב.'));
+    $('cmsg').appendChild(el('div','alert',e&&e.message==='access'?'קוד שגוי.':'שגיאת תקשורת: '+(e&&e.message?e.message:'נסו שוב')));
   }
   $('codeBtn').disabled=false;$('codeBtn').textContent='כניסה';
 }
@@ -196,6 +265,7 @@ const dayLabel=ms=>{const d=new Date(Number(ms)),t=new Date(),f=x=>new Date(x.ge
 const el=(t,c,txt)=>{const e=document.createElement(t);if(c)e.className=c;if(txt!=null)e.textContent=txt;return e};
 const vName=v=>v.name+(v.plate?' · '+v.plate:'')+(v.owner?' 🔑':'');
 function showMsg(kind,text){const m=$('msg');m.textContent='';if(text)m.appendChild(el('div',kind,text))}
+async function copyStr(btn,txt){try{await navigator.clipboard.writeText(txt);const old=btn.textContent;btn.textContent='הועתק ✓';setTimeout(()=>btn.textContent=old,2000)}catch(e){prompt('העתיקו:',txt)}}
 
 function render(){
   if(!sel||!vehicles.find(v=>v.id===sel))sel=vehicles[0]?vehicles[0].id:null;
@@ -249,8 +319,8 @@ function render(){
   document.querySelectorAll('.admMeta,.delveh').forEach(x=>x.remove());
   if(adminPw&&v){
     const info=[];
-    if(v.owner)info.push('בעלים (אישור): '+v.owner);
-    if(v.manager)info.push('אחראי (התראות): '+v.manager);
+    if(v.owner)info.push('בעלים (אישור): '+v.owner+(v.ownerWa?' 📱':''));
+    if(v.manager)info.push('אחראי (התראות): '+v.manager+(v.mgrWa?' 📱':''));
     if(info.length){
       const m=el('div','m admMeta',info.join(' · '));
       m.style.marginTop='8px';
@@ -344,7 +414,8 @@ async function refresh(){
     applyData(d);
   }catch(e){
     if(e&&e.message==='access')return;
-    $('warn').textContent='';$('warn').appendChild(el('div','warn','לא ניתן לטעון נתונים כרגע. מנסה שוב…'));
+    const reason=e&&e.message?(' ('+e.message+')'):'';
+    $('warn').textContent='';$('warn').appendChild(el('div','warn','לא ניתן לטעון נתונים כרגע'+reason+'. מנסה שוב…'));
   }
 }
 
@@ -393,23 +464,74 @@ function showNotif(){
   const box=$('notifBox'),body=$('notifBody');body.textContent='';
   box.hidden=false;
   const p=(t)=>{const d=el('div',null,t);d.style.margin='6px 0';return d};
-  body.appendChild(p('כך תקבלו הודעה בפלאפון כשמשריינים או מבטלים את הרכב שלכם:'));
-  body.appendChild(p('1. התקינו את האפליקציה החינמית ntfy מ-App Store או מ-Google Play.'));
-  body.appendChild(p('2. פתחו אותה, לחצו על + והזינו את שם הנושא הבא (בלי רווחים):'));
+
+  const guideDt=document.createElement('details');
+  guideDt.appendChild(el('summary',null,'📖 איך מוציאים APIKEY בחינם מ-CallMeBot?'));
+  const g1=el('div','m');g1.style.marginTop='6px';
+  g1.innerHTML='1. בדקו באתר <a href="https://www.callmebot.com/blog/free-api-whatsapp-messages/" target="_blank" rel="noopener">callmebot.com</a> את מספר הבוט הפעיל (<span dir="ltr">+34...</span>) ושלחו לו בוואטסאפ:';
+  guideDt.appendChild(g1);
+  const cmdRow=el('div','copyRow');cmdRow.style.margin='6px 0';
+  const cmdCode=el('code','cmd','I allow callmebot to send me messages');
+  const cmdBtn=el('button','iconBtn','📋 העתק');cmdBtn.type='button';
+  cmdBtn.onclick=()=>copyStr(cmdBtn,'I allow callmebot to send me messages');
+  cmdRow.appendChild(cmdCode);cmdRow.appendChild(cmdBtn);guideDt.appendChild(cmdRow);
+  guideDt.appendChild(el('div','m','2. הזינו למטה את הטלפון ואת ה-APIKEY שקיבלתם מהבוט ולחצו שמור:'));
+  body.appendChild(guideDt);
+
+  ownerTopics.forEach(t=>{
+    const w=el('div','subBox');
+    w.appendChild(el('div','m',t.name+(t.roleLabel?' ('+t.roleLabel+')':'')));
+    const curParts=(t.wa||'').split(':');
+    const row=el('div','row');
+    const phIn=document.createElement('input');phIn.dir='ltr';phIn.placeholder='0501234567';phIn.value=curParts[0]||'';
+    const keyIn=document.createElement('input');keyIn.dir='ltr';keyIn.placeholder='APIKEY';keyIn.value=curParts[1]||'';
+    row.appendChild(phIn);row.appendChild(keyIn);
+    w.appendChild(row);
+    const sv=el('button','iconBtn','💾 שמור מספר ומפתח');sv.style.marginTop='6px';
+    const stMsg=el('span','m','');stMsg.style.marginInlineStart='8px';
+    sv.onclick=async()=>{
+      const ph=phIn.value.trim(),ky=keyIn.value.trim();
+      if((ph&&!ky)||(!ph&&ky)){stMsg.textContent='מלאו גם טלפון וגם APIKEY';return}
+      sv.disabled=true;stMsg.textContent='שומר…';
+      try{
+        const r=await call('saveWa',t.id,t.role,ph?ph+':'+ky:'',uid);
+        if(r&&r.ok){t.wa=ph?ph+':'+ky:'';stMsg.textContent='נשמר ✓';refresh()}
+        else stMsg.textContent=(r&&r.error)||'שגיאה';
+      }catch(e){stMsg.textContent='שגיאת תקשורת'}
+      sv.disabled=false;
+    };
+    w.appendChild(sv);w.appendChild(stMsg);
+    body.appendChild(w);
+  });
+
+  const testMsg=el('div','m','');testMsg.style.marginTop='6px';
+  const b=el('button','pri','📲 שלחו לי הודעת בדיקה לוואטסאפ');b.style.marginTop='10px';
+  b.onclick=async()=>{
+    b.disabled=true;testMsg.textContent='';
+    try{
+      const r=await call('pushTest',uid);
+      if(r&&r.wa){b.textContent='נשלחה לוואטסאפ ✓'}
+      else if(r&&r.ok){b.textContent='נשלחה ל-ntfy ✓'}
+      else{b.textContent='השליחה נכשלה';if(r&&r.waErr)testMsg.textContent='שגיאת CallMeBot: '+r.waErr}
+    }catch(e){b.textContent='נכשל'}
+    b.disabled=false;
+  };
+  body.appendChild(b);body.appendChild(testMsg);
+
+  const dt=document.createElement('details');
+  dt.appendChild(el('summary',null,'גיבוי התראות דרך אפליקציית ntfy'));
   ownerTopics.filter(t=>t.topic).forEach(t=>{
     const w=el('div');w.style.margin='6px 0';
-    w.appendChild(el('div','m',t.name+(t.role?' ('+t.role+')':'')));
+    w.appendChild(el('div','m',t.name+(t.roleLabel?' ('+t.roleLabel+')':'')));
     const row=el('div','copyRow');
     const i=document.createElement('input');i.readOnly=true;i.value=t.topic;i.style.direction='ltr';i.onclick=()=>i.select();
     const cp=el('button','iconBtn','📋 העתק');cp.style.whiteSpace='nowrap';
-    cp.onclick=async()=>{try{await navigator.clipboard.writeText(t.topic);cp.textContent='הועתק ✓';setTimeout(()=>cp.textContent='📋 העתק',2000)}catch(e){i.select()}};
+    cp.onclick=()=>copyStr(cp,t.topic);
     row.appendChild(i);row.appendChild(cp);w.appendChild(row);
-    body.appendChild(w);
+    dt.appendChild(w);
   });
-  body.appendChild(p('3. לחצו על הכפתור לבדיקה, ואמורה להגיע הודעה:'));
-  const b=el('button','pri','שלחו לי הודעת בדיקה');b.style.marginTop='4px';
-  b.onclick=async()=>{b.disabled=true;try{const r=await call('pushTest',uid);b.textContent=r&&r.ok?'נשלחה ✓ (בדקו בפלאפון)':'לא נשלחה'}catch(e){b.textContent='נכשל'}b.disabled=false};
-  body.appendChild(b);
+  body.appendChild(dt);
+
   const x=el('button','lnk','סגירה');x.style.marginTop='10px';x.onclick=()=>{box.hidden=true};body.appendChild(x);
   box.scrollIntoView({behavior:'smooth'});
 }
@@ -431,19 +553,24 @@ async function logout(){
 function openVehForm(v){
   editVehId=v?v.id:null;
   $('vmsg').textContent='';
-  $('vn').value=v?v.name:'';
-  $('vp').value=v?v.plate:'';
-  $('vo').value=v?v.owner:'';
+  $('vn').value=(v&&v.name)||'';
+  $('vp').value=(v&&v.plate)||'';
+  $('vo').value=(v&&v.owner)||'';
   $('vk').value='';
-  $('vm').value=v?v.manager:'';
+  $('vowa').value=(v&&v.ownerWa)||'';
+  $('vm').value=(v&&v.manager)||'';
   $('vmk').value='';
+  $('vmwa').value=(v&&v.mgrWa)||'';
   $('vkLbl').textContent=v&&v.owner?'קוד חדש לבעלים (ריק = לשמור קיים)':'קוד חיבור חד-פעמי לבעלים';
   $('vmkLbl').textContent=v&&v.manager?'קוד חדש לאחראי (ריק = לשמור קיים)':'קוד חיבור חד-פעמי לאחראי';
   $('addBtn').textContent=v?'שמור שינויים':'הוסף';
   $('addBox').hidden=false;
 }
 async function saveVehicle(){
-  const name=$('vn').value.trim(),plate=$('vp').value.trim(),owner=$('vo').value.trim(),opin=$('vk').value.trim(),mgr=$('vm').value.trim(),mpin=$('vmk').value.trim(),vm=$('vmsg');vm.textContent='';
+  const name=$('vn').value.trim(),plate=$('vp').value.trim(),
+        owner=$('vo').value.trim(),opin=$('vk').value.trim(),ownerWa=$('vowa').value.trim(),
+        mgr=$('vm').value.trim(),mpin=$('vmk').value.trim(),mgrWa=$('vmwa').value.trim(),
+        vm=$('vmsg');vm.textContent='';
   if(!name){vm.appendChild(el('div','alert','כתבו שם לרכב.'));return}
   const curV=editVehId?vehicles.find(x=>x.id===editVehId):null;
   if(owner&&!opin&&!(curV&&curV.owner)){vm.appendChild(el('div','alert','לרכב אישי חובה להגדיר קוד אישור לבעלים.'));return}
@@ -452,18 +579,18 @@ async function saveVehicle(){
   $('addBtn').disabled=true;$('addBtn').textContent=editVehId?'שומר…':'מוסיף…';pending++;
   if(editVehId){
     const oldV=Object.assign({},curV);
-    Object.assign(curV,{name,plate,owner,manager:mgr});render();
+    Object.assign(curV,{name,plate,owner,ownerWa,manager:mgr,mgrWa});render();
     try{
-      const r=await call('editVehicle',editVehId,name,plate,adminPw,owner,opin,mgr,mpin);
+      const r=await call('editVehicle',editVehId,name,plate,adminPw,owner,opin,ownerWa,mgr,mpin,mgrWa);
       if(r&&r.ok){$('addBox').hidden=true;editVehId=null;render()}
       else{Object.assign(curV,oldV);render();vm.appendChild(el('div','alert',(r&&r.error)||'העדכון נכשל.'))}
     }catch(e){Object.assign(curV,oldV);render();vm.appendChild(el('div','alert','שגיאת תקשורת.'))}
   }else{
-    const tmp={id:'tmp'+Date.now(),name,plate,owner,manager:mgr,createdAt:Date.now()};
+    const tmp={id:'tmp'+Date.now(),name,plate,owner,ownerWa,manager:mgr,mgrWa,createdAt:Date.now()};
     vehicles=[...vehicles,tmp];sel=tmp.id;render();
     const fail=m=>{vehicles=vehicles.filter(v=>v.id!==tmp.id);render();vm.appendChild(el('div','alert',m))};
     try{
-      const r=await call('addVehicle',name,plate,adminPw,owner,opin,mgr,mpin);
+      const r=await call('addVehicle',name,plate,adminPw,owner,opin,ownerWa,mgr,mpin,mgrWa);
       if(r&&r.ok){
         const t=vehicles.find(v=>v.id===tmp.id);if(t&&r.id){t.id=r.id;if(sel===tmp.id)sel=r.id}
         $('addBox').hidden=true;render();
@@ -505,6 +632,9 @@ async function book(){
   pending--;$('book').disabled=false;$('book').textContent='שריין';refresh();
 }
 
+const toggleHelp=()=>{const c=$('helpCard');c.hidden=!c.hidden;$('helpBtn').textContent=c.hidden?'❓ הדרכה':'✕ סגור הדרכה'};
+$('helpBtn').onclick=toggleHelp;$('helpClose').onclick=toggleHelp;
+$('copyBotMsg').onclick=()=>copyStr($('copyBotMsg'),'I allow callmebot to send me messages');
 $('loginToggle').onclick=()=>{$('loginBox').hidden=!$('loginBox').hidden};$('loginBtn').onclick=login;$('logout').onclick=logout;
 $('codeBtn').onclick=enter;$('code').onkeydown=e=>{if(e.key==='Enter')enter()};
 $('ownToggle').onclick=()=>{$('ownBox').hidden=!$('ownBox').hidden};$('ownBtn').onclick=ownLogin;$('ownOut').onclick=ownLogout;$('ownNotif').onclick=showNotif;
