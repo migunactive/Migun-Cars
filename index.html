@@ -223,7 +223,14 @@ window.OneSignalDeferred=window.OneSignalDeferred||[];
 const oneSignalConfigured=()=>!!ONESIGNAL_APP_ID&&ONESIGNAL_APP_ID!=='YOUR_ONESIGNAL_APP_ID';
 let oneSignalLoggedUid='';
 if(oneSignalConfigured())window.OneSignalDeferred.push(async function(OneSignal){
-  await OneSignal.init({appId:ONESIGNAL_APP_ID,serviceWorkerPath:'/Migun-Cars/OneSignalSDKWorker.js',serviceWorkerParam:{scope:'/Migun-Cars/'}});
+await OneSignal.init({
+  appId: ONESIGNAL_APP_ID,
+  serviceWorkerPath: '/Migun-Cars/OneSignalSDKWorker.js',
+  serviceWorkerParam: {
+    scope: '/Migun-Cars/'
+  },
+  serviceWorkerOverrideForTypical: true
+  });
 });
 function oneSignalTask(task){return new Promise((resolve,reject)=>{if(!oneSignalConfigured())return reject(new Error('יש להגדיר מזהה OneSignal בקובץ index.html'));window.OneSignalDeferred.push(async function(OneSignal){try{resolve(await task(OneSignal))}catch(e){reject(e)}})})}
 async function oneSignalLogin(){if(oneSignalConfigured()&&oneSignalLoggedUid!==uid)try{await oneSignalTask(o=>o.login(uid));oneSignalLoggedUid=uid}catch(e){}}
