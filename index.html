@@ -294,6 +294,7 @@ function renderWeek(){
         sel=v.id;$('vsel').value=v.id;
         if(!$('st').value)$('st').value=loc(d,8);
         if(!$('en').value)$('en').value=loc(d,17);
+        prevSt=$('st').value;
         render();$('formCard').scrollIntoView({behavior:'smooth'});
       };
       tr.appendChild(td);
@@ -445,6 +446,9 @@ async function book(){
 $('loginToggle').onclick=()=>{$('loginBox').hidden=!$('loginBox').hidden};$('loginBtn').onclick=login;$('logout').onclick=logout;
 $('codeBtn').onclick=enter;$('code').onkeydown=e=>{if(e.key==='Enter')enter()};
 $('ownToggle').onclick=()=>{$('ownBox').hidden=!$('ownBox').hidden};$('ownBtn').onclick=ownLogin;$('ownOut').onclick=ownLogout;$('ownNotif').onclick=showNotif;
+let prevSt='';
+const syncEnd=()=>{const v=$('st').value;if(!v)return;const en=$('en').value;if(!en||en<v||en===prevSt)$('en').value=v;prevSt=v};
+$('st').addEventListener('input',syncEnd);$('st').addEventListener('change',syncEnd);
 $('weekBtn').onclick=()=>{weekOpen=!weekOpen;renderWeek()};
 $('wPrev').onclick=()=>{weekOff--;renderWeek()};$('wNext').onclick=()=>{weekOff++;renderWeek()};$('wToday').onclick=()=>{weekOff=0;renderWeek()};
 $('addToggle').onclick=()=>{$('addBox').hidden=!$('addBox').hidden};
