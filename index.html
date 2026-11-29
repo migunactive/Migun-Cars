@@ -25,7 +25,7 @@ button.pri{width:100%;margin-top:12px;background:var(--pri);color:var(--prt);bor
 button.pri:disabled{opacity:.6}
 button.lnk{background:none;border:0;color:var(--pri);font:inherit;cursor:pointer;padding:0}
 button.del{background:none;border:0;color:var(--bad);font-size:13px;cursor:pointer;padding:0}
-.iconBtn{background:var(--bg);color:var(--tx);border:1px solid var(--bd);border-radius:8px;padding:6px 10px;font-size:13px;cursor:pointer}
+.iconBtn{background:var(--bg);color:var(--tx);border:1px solid var(--bd);border-radius:8px;padding:6px 10px;font-size:13px;cursor:pointer;text-decoration:none;display:inline-flex;align-items:center;gap:4px}
 .copyRow{display:flex;gap:6px;align-items:center}
 .alert{background:var(--badb);color:var(--bad);border:1px solid var(--bad);border-radius:12px;padding:10px 12px;margin-top:10px;font-weight:600}
 .ok{background:var(--okb);color:var(--ok);border:1px solid var(--ok);border-radius:12px;padding:10px 12px;margin-top:10px}
@@ -87,7 +87,7 @@ code.cmd{background:var(--bg);border:1px solid var(--bd);border-radius:6px;paddi
     <summary>📱 התראות וואטסאפ לבעלי רכבים (Green API)</summary>
     <ol class="helpList">
       <li><b>חיבור המכשיר לאפליקציה:</b> לוחצים בתחתית העמוד על <b>🔑 בעל / אחראי רכב</b> ומזינים את קוד החיבור החד-פעמי מהמנהל.</li>
-      <li><b>הזנת מספר הוואטסאפ:</b> לוחצים למעלה על <b>🔔 התראות</b>, מזינים את מספר הטלפון (למשל <span dir="ltr">050-1234567</span>) ולוחצים <b>💾 שמור מספר</b> ואז <b>📲 שלחו לי הודעת בדיקה</b>.</li>
+      <li><b>הזנת מספר הוואטסאפ:</b> לוחצים למעלה על <b>🔔 התראות</b>, מזינים את מספר הטלפון (למשל <span dir="ltr">050-1234567</span>) ולוחצים <b>💾 שמור</b> ואז <b>📲 שלחו לי הודעת בדיקה</b>.</li>
       <li><b>הגדרה חד-פעמית של המנהל:</b> רישום חינמי ב-<a href="https://green-api.com" target="_blank" rel="noopener">green-api.com</a> (תוכנית Developer חינמית עד 3 בעלים), סריקת QR והזנת <code class="cmd">idInstance</code> ו-<code class="cmd">apiTokenInstance</code> ב-<code>Code.gs</code>.</li>
     </ol>
   </details>
@@ -96,7 +96,7 @@ code.cmd{background:var(--bg);border:1px solid var(--bd);border-radius:6px;paddi
     <summary>✈️ התראות טלגרם לאחראי רכבים (Telegram Bot)</summary>
     <ol class="helpList">
       <li><b>חיבור המכשיר לאפליקציה:</b> לוחצים בתחתית העמוד על <b>🔑 בעל / אחראי רכב</b> ומזינים את קוד החיבור החד-פעמי מהמנהל.</li>
-      <li><b>חיבור הבוט בטלגרם:</b> פותחים שיחה עם הבוט של המערכת בטלגרם ולוחצים <b>Start</b> (או שולחים <code class="cmd">/start</code>).</li>
+      <li><b>חיבור הבוט בטלגרם:</b> פותחים שיחה עם הבוט <a href="https://t.me/MigunCarsBot" target="_blank" rel="noopener" dir="ltr">@MigunCarsBot</a> ולוחצים <b>Start</b> (או שולחים <code class="cmd">/start</code>).</li>
       <li><b>קישור אוטומטי:</b> חוזרים לאפליקציה, לוחצים למעלה על <b>🔔 התראות</b> ואז על <b>🔍 זהה ושמור מטלגרם</b> — המזהה נשמר אוטומטית וניתן לבדוק עם הודעת בדיקה.</li>
     </ol>
   </details>
@@ -166,7 +166,7 @@ code.cmd{background:var(--bg);border:1px solid var(--bd);border-radius:6px;paddi
         <div><label for="vm">אחראי רכב (התראות ללא אישור)</label><input id="vm" placeholder="שם האחראי (אופציונלי)"></div>
         <div><label for="vmk" id="vmkLbl">קוד חיבור חד-פעמי לאחראי</label><input id="vmk" placeholder="האחראי יזין פעם אחת"></div>
       </div>
-      <label for="vmtg">✈️ מזהה טלגרם לאחראי (Chat ID · או שהאחראי יחבר לבד)</label>
+      <label for="vmtg">✈️ מזהה טלגרם לאחראי ב-<a href="https://t.me/MigunCarsBot" target="_blank" rel="noopener" dir="ltr">@MigunCarsBot</a> (Chat ID · או שהאחראי יחבר לבד)</label>
       <input id="vmtg" dir="ltr" placeholder="לדוגמה: 123456789">
     </div>
     <div style="display:flex;gap:10px;align-items:center">
@@ -484,8 +484,19 @@ function showNotif(){
       };
       row.appendChild(phIn);row.appendChild(sv);w.appendChild(row);
     }else{
-      w.appendChild(el('div','m','1. פתחו את הבוט בטלגרם ולחצו Start (/start). 2. לחצו כאן לזיהוי אוטומטי:'));
-      const detBtn=el('button','iconBtn','🔍 זהה ושמור מטלגרם');detBtn.style.marginTop='6px';
+      const step1=el('div','m');
+      step1.innerHTML='1. פתחו את הבוט <a href="https://t.me/MigunCarsBot" target="_blank" rel="noopener" dir="ltr">@MigunCarsBot</a> בטלגרם ולחצו <b>Start</b> (<span dir="ltr">/start</span>). 2. חזרו לכאן ולחצו לזיהוי אוטומטי:';
+      w.appendChild(step1);
+
+      const actRow=el('div','copyRow');actRow.style.marginTop='6px';actRow.style.flexWrap='wrap';
+      const openBot=document.createElement('a');
+      openBot.className='iconBtn';
+      openBot.href='https://t.me/MigunCarsBot';
+      openBot.target='_blank';
+      openBot.rel='noopener';
+      openBot.textContent='✈️ פתח את הבוט בטלגרם';
+
+      const detBtn=el('button','iconBtn','🔍 זהה ושמור מטלגרם');
       detBtn.onclick=async()=>{
         detBtn.disabled=true;stMsg.textContent='מחפש הודעה אחרונה בבוט…';
         try{
@@ -497,7 +508,8 @@ function showNotif(){
         }catch(e){stMsg.textContent='שגיאת תקשורת'}
         detBtn.disabled=false;
       };
-      w.appendChild(detBtn);
+      actRow.appendChild(openBot);actRow.appendChild(detBtn);
+      w.appendChild(actRow);
 
       const row=el('div','copyRow');row.style.marginTop='6px';
       const tgIn=document.createElement('input');tgIn.dir='ltr';tgIn.placeholder='Chat ID בטלגרם';tgIn.value=t.contact||'';
