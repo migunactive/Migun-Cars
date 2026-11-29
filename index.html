@@ -220,7 +220,7 @@ const API='https://script.google.com/macros/s/AKfycby4onYMA98_RrSIS2qCRZTNibu_Rb
 // מזהה אפליקציית OneSignal הוא ציבורי. יש להחליף לאחר יצירת אפליקציה ב-OneSignal.
 const ONESIGNAL_APP_ID='b485ed19-cfee-47fa-8817-559cb0e1b1f6';
 window.OneSignalDeferred=window.OneSignalDeferred||[];
-const oneSignalConfigured=()=>!!ONESIGNAL_APP_ID&&ONESIGNAL_APP_ID!=='YOUR_ONESIGNAL_APP_ID';
+const oneSignalConfigured=()=>ONESIGNAL_APP_ID&&ONESIGNAL_APP_ID!=='b485ed19-cfee-47fa-8817-559cb0e1b1f6';
 let oneSignalLoggedUid='';
 if(oneSignalConfigured())window.OneSignalDeferred.push(async function(OneSignal){
   await OneSignal.init({appId:ONESIGNAL_APP_ID,serviceWorkerPath:'/Migun-Cars/OneSignalSDKWorker.js',serviceWorkerParam:{scope:'/Migun-Cars/'}});
@@ -474,10 +474,34 @@ function showNotif(){
   const pushStatus=el('div','m','');pushStatus.style.marginTop='6px';
   const pushBtn=el('button','pri','הפעל התראות Push במכשיר הזה');
   pushBtn.onclick=async()=>{
-    pushBtn.disabled=true;pushStatus.textContent='מבקש הרשאה…';
-    try{await oneSignalTask(async o=>{await o.login(uid);await o.Slidedown.promptPush();});pushStatus.textContent='בקשת ההרשאה נפתחה. אשרו התראות בחלון הדפדפן.'}
-    catch(e){pushStatus.textContent=(e&&e.message)||'לא ניתן להפעיל כרגע. בדקו הרשאות דפדפן והגדרות OneSignal.'}
-    pushBtn.disabled=false;
+    pushBtn.disabled=true;
+    pushStatus.textContent='שלב 1/2: מתחבר ל-OneSignal…';
+    let stage='login';
+    try{
+      if(!window.isSecureContext)throw new Error('האתר אינו נטען בחיבור מאובטח (HTTPS).');
+      if(!('Notification' in window))throw new Error('הדפדפן אינו תומך בהתראות.');
+      if(Notification.permission==='denied')throw new Error('Chrome חוסם התראות לאתר הזה. לחצו על סמל המנעול ליד כתובת האתר > הגדרות אתר > התראות > אפשר, ואז רעננו.');
+      await Promise.race([
+        oneSignalTask(async o=>{
+          await o.login(uid);
+          stage='prompt';
+          pushStatus.textContent='שלב 2/2: פותח בקשת הרשאה של OneSignal…';
+          if(Notification.permission==='granted'){
+            await o.User.PushSubscription.optIn();
+            return 'granted';
+          }
+          await o.Slidedown.promptPush();
+          return 'prompted';
+        }),
+        new Promise((_,reject)=>setTimeout(()=>reject(new Error(stage==='login'?'החיבור ל-OneSignal לא הסתיים תוך 20 שניות. בדקו טעינת SDK וחסימת רשת.':'OneSignal לא הציג את בקשת ההרשאה תוך 20 שניות. בדקו את הגדרות ה-Slidedown בלוח OneSignal.')),20000))
+      ]).then(result=>{
+        pushStatus.textContent=result==='granted'?'ההתראות כבר אושרו במכשיר ונרשמה בקשת הפעלה.':'חלון ההרשאה של OneSignal אמור להופיע בתוך הדף. לחצו בו על אישור, ואז אשרו גם את בקשת Chrome אם תופיע.';
+      });
+    }catch(e){
+      pushStatus.textContent=(e&&e.message)||'לא ניתן להפעיל כרגע. בדקו הרשאות דפדפן והגדרות OneSignal.';
+    }finally{
+      pushBtn.disabled=false;
+    }
   };
   pushBox.appendChild(pushBtn);pushBox.appendChild(pushStatus);body.appendChild(pushBox);
 
