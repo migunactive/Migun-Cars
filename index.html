@@ -8,12 +8,14 @@
 :root{--bg:#f6f7f9;--card:#fff;--tx:#1b1f24;--mut:#667085;--bd:#e2e5ea;--pri:#2563eb;--prt:#fff;--ok:#15803d;--okb:#dcfce7;--bad:#b91c1c;--badb:#fee2e2;--warn:#b45309;--warnb:#fef3c7;color-scheme:light dark}
 @media (prefers-color-scheme:dark){:root{--bg:#111418;--card:#1a1f26;--tx:#eef1f5;--mut:#9aa4b2;--bd:#2c333d;--pri:#5b8def;--prt:#0b1220;--ok:#4ade80;--okb:#14301f;--bad:#f87171;--badb:#3b1616;--warn:#fbbf24;--warnb:#3a2b0b}}
 *{box-sizing:border-box}
+[hidden]{display:none!important}
 body{margin:0 auto;background:var(--bg);color:var(--tx);font:16px/1.45 system-ui,-apple-system,"Segoe UI",Arial,sans-serif;padding:14px;max-width:640px}
-.hdr{display:flex;justify-content:space-between;align-items:center;margin:4px 0 12px}
+.hdr{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin:4px 0 12px}
+.hbtns{display:flex;gap:8px;align-items:center}
 h1{font-size:20px;margin:0}h2{font-size:16px;margin:0 0 8px}
 .card{background:var(--card);border:1px solid var(--bd);border-radius:14px;padding:12px;margin-bottom:12px}
-.chips{display:flex;gap:8px;overflow-x:auto;padding-bottom:4px}
-.chip{flex:0 0 auto;border:1px solid var(--bd);background:var(--card);color:var(--tx);border-radius:12px;padding:8px 12px;font:inherit;cursor:pointer;text-align:start}
+.chips{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:8px}
+.chip{min-width:0;border:1px solid var(--bd);background:var(--card);color:var(--tx);border-radius:12px;padding:8px 12px;font:inherit;cursor:pointer;text-align:start}
 .chip.on{border-color:var(--pri);box-shadow:0 0 0 2px var(--pri) inset}
 .st{display:inline-block;border-radius:99px;padding:2px 10px;font-size:13px;font-weight:600}
 .st.free{background:var(--okb);color:var(--ok)}.st.busy{background:var(--badb);color:var(--bad)}
@@ -25,7 +27,7 @@ button.pri{width:100%;margin-top:12px;background:var(--pri);color:var(--prt);bor
 button.pri:disabled{opacity:.6}
 button.lnk{background:none;border:0;color:var(--pri);font:inherit;cursor:pointer;padding:0}
 button.del{background:none;border:0;color:var(--bad);font-size:13px;cursor:pointer;padding:0}
-.iconBtn{background:var(--bg);color:var(--tx);border:1px solid var(--bd);border-radius:8px;padding:6px 10px;font-size:13px;cursor:pointer;text-decoration:none;display:inline-flex;align-items:center;gap:4px}
+.iconBtn{background:var(--bg);color:var(--tx);border:1px solid var(--bd);border-radius:8px;padding:6px 10px;font:inherit;font-size:13px;cursor:pointer;text-decoration:none;display:inline-flex;align-items:center;gap:4px}
 .copyRow{display:flex;gap:6px;align-items:center}
 .alert{background:var(--badb);color:var(--bad);border:1px solid var(--bad);border-radius:12px;padding:10px 12px;margin-top:10px;font-weight:600}
 .ok{background:var(--okb);color:var(--ok);border:1px solid var(--ok);border-radius:12px;padding:10px 12px;margin-top:10px}
@@ -62,13 +64,27 @@ details summary{cursor:pointer;color:var(--pri);margin-top:10px;font-size:14px}
 .helpList li{margin-bottom:4px}
 code.cmd{background:var(--bg);border:1px solid var(--bd);border-radius:6px;padding:2px 6px;font-size:13px;direction:ltr;display:inline-block}
 .empty{color:var(--mut);text-align:center;padding:12px}
+.vtbl{width:100%;border-collapse:collapse;font-size:14px}
+.vtbl th,.vtbl td{border-bottom:1px solid var(--bd);padding:8px 6px;text-align:start}
+.vtbl th{color:var(--mut);font-size:13px;font-weight:600}
+.vtbl tbody tr:last-child td{border-bottom:0}
+.vtbl .num{direction:ltr;text-align:right;font-variant-numeric:tabular-nums;user-select:all}
 </style>
 <script src="https://cdn.onesignal.com/sdks/web/v16/OneSignalSDK.page.js" defer></script>
 </head>
 <body>
 <div class="hdr">
   <h1>🚗 Migun's Cars</h1>
-  <button class="iconBtn" id="helpBtn" hidden>❓ הדרכה</button>
+  <div class="hbtns">
+    <button class="iconBtn" id="vehBtn" hidden>🚘 פרטי רכבים</button>
+    <button class="iconBtn" id="helpBtn" hidden>❓ הדרכה</button>
+  </div>
+</div>
+
+<div class="card" id="vehCard" hidden>
+  <h2>🚘 פרטי רכבים</h2>
+  <div id="vehInfo"></div>
+  <div style="margin-top:10px;text-align:end"><button class="lnk" id="vehClose">✕ סגור</button></div>
 </div>
 
 <div class="card" id="helpCard" hidden>
@@ -87,9 +103,9 @@ code.cmd{background:var(--bg);border:1px solid var(--bd);border-radius:6px;paddi
   <details class="helpSec" id="helpTg" hidden>
     <summary>✈️ התראות טלגרם לבעלי רכבים, אחראי רכב ומנהלי מערכת (Telegram Bot)</summary>
     <ol class="helpList">
-      <li><b>חיבור המכשיר לאפליקציה:</b> בעלים ואחראי רכב לוחצים בתחתית העמוד על <b>🔑 בעל / אחראי רכב</b> ומזינים את קוד החיבור החד-פעמי מהמנהל. מנהל מערכת נכנס דרך <b>🔒 כניסת מנהל</b> ולוחץ על <b>🔔 התראות</b> שבסרגל המנהל.</li>
+      <li><b>חיבור המכשיר לאפליקציה:</b> בעלים ואחראי רכב לוחצים בתחתית העמוד על <b>🔑 בעל / אחראי רכב</b> ומזינים את קוד החיבור החד-פעמי מהמנהל. מנהל מערכת נכנס דרך <b>🔒 כניסת מנהל</b> ולוחץ על <b>🔔 הגדרות התראות</b> בסרגל שמעל כפתור שבוע.</li>
       <li><b>חיבור הבוט בטלגרם:</b> פותחים שיחה עם הבוט <a href="https://t.me/MigunCarsBot" target="_blank" rel="noopener" dir="ltr">@MigunCarsBot</a> ולוחצים <b>Start</b> (או שולחים <code class="cmd">/start</code>).</li>
-      <li><b>קישור אוטומטי:</b> חוזרים לאפליקציה, לוחצים למעלה על <b>🔔 התראות</b> ואז על <b>🔍 זהה ושמור מטלגרם</b> — המזהה נשמר אוטומטית וניתן לבדוק עם הודעת בדיקה.</li>
+      <li><b>קישור אוטומטי:</b> חוזרים לאפליקציה, לוחצים למעלה על <b>🔔 הגדרות התראות</b> ואז על <b>🔍 זהה ושמור מטלגרם</b> — המזהה נשמר אוטומטית וניתן לבדוק עם הודעת בדיקה.</li>
       <li><b>התראות Push:</b> לוחצים על <b>הגדרות התראות</b> ומפעילים Push במכשיר. אפשר לקבל Push במקביל לטלגרם, גם כשהאתר סגור.</li>
     </ol>
   </details>
@@ -99,6 +115,7 @@ code.cmd{background:var(--bg);border:1px solid var(--bd);border-radius:6px;paddi
     <ul class="helpList">
       <li><b>כניסת מנהל:</b> דרך הכפתור <b>🔒 כניסת מנהל</b> בתחתית המסך (המכשיר נשאר מחובר).</li>
       <li><b>הוספה ועריכה:</b> ניתן להוסיף רכבים חדשים או ללחוץ על <b>✏️ עריכת הרכב הנבחר</b> כדי לשנות פרטים בלי למחוק שריונות קיימים.</li>
+      <li><b>מס׳ דלקן:</b> מזינים אותו בטופס הוספת / עריכת רכב. כל המספרים (מס׳ רכב ומס׳ דלקן) מוצגים בכפתור <b>🚘 פרטי רכבים</b> שבראש העמוד.</li>
       <li><b>בעלים מול אחראי רכב:</b> <b>בעלים</b> נדרש לאשר כל שריון; <b>בעלים, אחראי רכב ומנהלי מערכת</b> יכולים לקבל התראות בטלגרם על בקשות, שריונים וביטולים.</li>
     </ul>
   </details>
@@ -118,9 +135,8 @@ code.cmd{background:var(--bg);border:1px solid var(--bd);border-radius:6px;paddi
 <div id="app" hidden>
 <div id="warn"></div>
 <div class="ok" id="pushBar" hidden style="margin:0 0 12px">🔔 התראות למכשיר הזה · <button class="lnk" id="pushNotif">הגדרות התראות</button></div>
-<div id="ownBar" class="ok" hidden style="margin:0 0 12px"><span id="ownRoleTxt">מצב בעל רכב</span> · <button class="lnk" id="ownNotif" style="margin-inline-start:6px">🔔 התראות</button> · <button class="lnk" id="ownOut">ניתוק מכשיר</button></div>
+<div id="roleBar" class="ok" hidden style="margin:0 0 12px"><span id="roleTxt">מצב בעל רכב</span> · <button class="lnk" id="roleNotif">🔔 הגדרות התראות</button> · <button class="lnk" id="roleOut">ניתוק מכשיר</button></div>
 <div class="card" id="notifBox" hidden><h2>🔔 הגדרות התראה</h2><div id="notifBody"></div></div>
-<div id="adminBar" class="ok" hidden style="margin:0 0 12px">מצב מנהל · <button class="lnk" id="adminNotif" style="margin-inline-start:6px">🔔 התראות</button> · <button class="lnk" id="logout">ניתוק מכשיר</button></div>
 
 <button class="pri" id="weekBtn" style="margin:0 0 12px">📅 תצוגת שבוע</button>
 <div class="card" id="weekCard" hidden>
@@ -147,6 +163,8 @@ code.cmd{background:var(--bg);border:1px solid var(--bd);border-radius:6px;paddi
       <div><label for="vn">שם / דגם</label><input id="vn" placeholder="למשל: קורולה לבנה"></div>
       <div><label for="vp">מספר רישוי</label><input id="vp" inputmode="numeric" placeholder="12-345-67"></div>
     </div>
+    <label for="vf">⛽ מספר דלקן</label>
+    <input id="vf" dir="ltr" inputmode="numeric" placeholder="לדוגמה: 1234567890">
     <div class="subBox">
       <div class="row">
         <div><label for="vo">בעלים (נדרש אישור לשריון)</label><input id="vo" placeholder="שם הבעלים (אופציונלי)"></div>
@@ -246,14 +264,14 @@ const call=async(fn,...a)=>{
   if(d&&d.ok===false&&d.error&&fn==='getData')throw new Error(d.error);
   return d;
 };
-function showGate(){accessCode='';LS.set('vh-code','');$('gate').hidden=false;$('app').hidden=true;$('helpBtn').hidden=true;$('helpCard').hidden=true;$('helpBtn').textContent='❓ הדרכה'}
-function enterApp(){$('gate').hidden=true;$('app').hidden=false;$('helpBtn').hidden=false}
+function showGate(){accessCode='';LS.set('vh-code','');$('gate').hidden=false;$('app').hidden=true;$('helpBtn').hidden=true;$('vehBtn').hidden=true;setHelp(false);setVeh(false)}
+function enterApp(){$('gate').hidden=true;$('app').hidden=false;$('helpBtn').hidden=false;$('vehBtn').hidden=false}
 function applyData(d){
   vehicles=d.vehicles.sort((a,b)=>a.createdAt-b.createdAt);bookings=d.bookings;loaded=true;
   ownerIds=d.myVehicles||[];mgrIds=d.myManaged||[];notifTargets=d.myTopics||[];
   if(d.isAdmin!==undefined)adminPw=d.isAdmin?'dev:'+uid:null;
   LS.set('vh-cache',JSON.stringify({vehicles,bookings,ownerIds,mgrIds,notifTargets,isAdmin:!!d.isAdmin}));
-  $('warn').textContent='';$('pushBar').hidden=false;oneSignalLogin();render();
+  $('warn').textContent='';oneSignalLogin();render();
 }
 async function enter(){
   const c=$('code').value.trim();$('cmsg').textContent='';if(!c)return;
@@ -300,8 +318,10 @@ function render(){
 
   const isOwner=ownerIds.length>0,isMgr=mgrIds.length>0,hasRole=isOwner||isMgr;
   $('helpTg').hidden=!(adminPw||isOwner||isMgr);
-  $('ownBar').hidden=!hasRole;
-  $('ownRoleTxt').textContent=isOwner&&isMgr?'מצב בעל ואחראי רכב':isOwner?'מצב בעל רכב':'מצב אחראי רכב';
+  const roleOn=!!(adminPw||hasRole);
+  $('roleBar').hidden=!roleOn;$('pushBar').hidden=roleOn;
+  const ownTxt=isOwner&&isMgr?'בעל ואחראי רכב':isOwner?'בעל רכב':'אחראי רכב';
+  $('roleTxt').textContent=adminPw?(hasRole?'מצב מנהל · '+ownTxt:'מצב מנהל'):'מצב '+ownTxt;
   $('ownToggle').hidden=!!(hasRole||adminPw);if(hasRole||adminPw)$('ownBox').hidden=true;
   if(!hasRole&&!adminPw)$('notifBox').hidden=true;
 
@@ -323,7 +343,7 @@ function render(){
       r.appendChild(tm);r.appendChild(bd);apEl.appendChild(r);
     });
   }
-  $('adminBar').hidden=!adminPw;$('adminVeh').hidden=!adminPw;$('editToggle').hidden=!(adminPw&&v);
+  $('adminVeh').hidden=!adminPw;$('editToggle').hidden=!(adminPw&&v);
   $('loginToggle').hidden=!!adminPw;if(adminPw)$('loginBox').hidden=true;
   $('formCard').hidden=!vehicles.length;
 
@@ -371,7 +391,26 @@ function render(){
     let pl=null;past.forEach(b=>{const k=dayKey(b.start);if(k!==pl){pl=k;dt.appendChild(el('div','dh',dayLabel(b.start)))}dt.appendChild(row(b))});
     log.appendChild(dt);
   }
+  renderVehInfo();
   renderWeek();
+}
+
+function renderVehInfo(){
+  const box=$('vehInfo');box.textContent='';
+  if($('vehCard').hidden)return;
+  if(!vehicles.length){box.appendChild(el('div','empty','אין רכבים רשומים.'));return}
+  const t=el('table','vtbl'),hr=el('tr');
+  ['רכב','מס׳ רכב','מס׳ דלקן'].forEach(x=>hr.appendChild(el('th',null,x)));
+  const th=el('thead');th.appendChild(hr);t.appendChild(th);
+  const tb=el('tbody');
+  vehicles.forEach(v=>{
+    const tr=el('tr');
+    tr.appendChild(el('td',null,v.name+(v.owner?' 🔑':'')));
+    tr.appendChild(el('td','num',v.plate||'—'));
+    tr.appendChild(el('td','num',v.fuelCard||'—'));
+    tb.appendChild(tr);
+  });
+  t.appendChild(tb);box.appendChild(t);
 }
 
 let weekOpen=false,weekOff=0;
@@ -465,12 +504,6 @@ async function ownLogin(){
   }catch(e){if(!e||e.message!=='access')om.appendChild(el('div','alert','החיבור נכשל, נסו שוב.'))}
   $('ownBtn').disabled=false;$('ownBtn').textContent='חבר את המכשיר';
 }
-async function ownLogout(){
-  if(!confirm('לנתק את המכשיר הזה?'))return;
-  const oldO=ownerIds,oldM=mgrIds;ownerIds=[];mgrIds=[];notifTargets=[];render();
-  try{await call('unlinkOwner',uid)}catch(e){ownerIds=oldO;mgrIds=oldM;render()}
-  refresh();
-}
 function showNotif(){
   const box=$('notifBox'),body=$('notifBody');body.textContent='';
   box.hidden=false;
@@ -510,7 +543,17 @@ function showNotif(){
       pushBtn.disabled=false;
     }
   };
-  pushBox.appendChild(pushBtn);pushBox.appendChild(pushStatus);body.appendChild(pushBox);
+  const tBtn=el('button','iconBtn','📲 שלחו לי הודעת בדיקה לדפדפן');tBtn.style.marginTop='8px';
+  tBtn.onclick=async()=>{
+    tBtn.disabled=true;pushStatus.textContent='שולח הודעת בדיקה לדפדפן…';
+    try{
+      await oneSignalLogin();
+      const r=await call('pushTest',uid,'push');
+      pushStatus.textContent=r&&r.push?'נשלחה הודעת בדיקה לדפדפן ✓ (יכולה להגיע בעוד כמה שניות)':'השליחה נכשלה'+(r&&r.pushErr?': '+r.pushErr:'');
+    }catch(e){pushStatus.textContent='שגיאת תקשורת'}
+    tBtn.disabled=false;
+  };
+  pushBox.appendChild(pushBtn);pushBox.appendChild(tBtn);pushBox.appendChild(pushStatus);body.appendChild(pushBox);
 
   notifTargets.forEach(t=>{
     const w=el('div','subBox');
@@ -563,7 +606,7 @@ function showNotif(){
   });
 
   const testMsg=el('div','m','');testMsg.style.marginTop='6px';
-  const b=el('button','pri','📲 שלחו לי הודעת בדיקה');b.style.marginTop='10px';
+  const b=el('button','pri','📲 בדיקה כוללת (טלגרם + דפדפן)');b.style.marginTop='10px';
   b.onclick=async()=>{
     b.disabled=true;testMsg.textContent='';
     try{
@@ -592,10 +635,15 @@ async function login(){
     else $('lmsg').appendChild(el('div','alert','השרת לא מעודכן. הדביקו את Code.gs החדש ופרסמו גרסה חדשה (New version).'));
   }catch(e){$('lmsg').appendChild(el('div','alert','הכניסה נכשלה, נסו שוב.'))}
 }
-async function logout(){
-  if(!confirm('לנתק את המכשיר הזה ממצב מנהל?'))return;
-  const old=adminPw;adminPw=null;render();
-  try{await call('adminLogout',uid)}catch(e){adminPw=old;render()}
+async function disconnectDevice(){
+  const wasAdmin=!!adminPw,hadRole=ownerIds.length>0||mgrIds.length>0;
+  if(!confirm(wasAdmin&&hadRole?'לנתק את המכשיר הזה ממצב מנהל ומחיבור הרכבים?':wasAdmin?'לנתק את המכשיר הזה ממצב מנהל?':'לנתק את המכשיר הזה?'))return;
+  const oldPw=adminPw,oldO=ownerIds,oldM=mgrIds,oldN=notifTargets;
+  adminPw=null;ownerIds=[];mgrIds=[];notifTargets=[];render();
+  try{
+    if(wasAdmin)await call('adminLogout',uid);
+    if(hadRole)await call('unlinkOwner',uid);
+  }catch(e){adminPw=oldPw;ownerIds=oldO;mgrIds=oldM;notifTargets=oldN;render()}
   refresh();
 }
 function openVehForm(v){
@@ -603,6 +651,7 @@ function openVehForm(v){
   $('vmsg').textContent='';
   $('vn').value=(v&&v.name)||'';
   $('vp').value=(v&&v.plate)||'';
+  $('vf').value=(v&&v.fuelCard)||'';
   $('vo').value=(v&&v.owner)||'';
   $('vk').value='';
   $('votg').value=(v&&v.ownerTg)||'';
@@ -615,7 +664,7 @@ function openVehForm(v){
   $('addBox').hidden=false;
 }
 async function saveVehicle(){
-  const name=$('vn').value.trim(),plate=$('vp').value.trim(),
+  const name=$('vn').value.trim(),plate=$('vp').value.trim(),fuelCard=$('vf').value.trim(),
         owner=$('vo').value.trim(),opin=$('vk').value.trim(),ownerTg=$('votg').value.trim(),
         mgr=$('vm').value.trim(),mpin=$('vmk').value.trim(),mgrTg=$('vmtg').value.trim(),
         vm=$('vmsg');vm.textContent='';
@@ -627,18 +676,18 @@ async function saveVehicle(){
   $('addBtn').disabled=true;$('addBtn').textContent=editVehId?'שומר…':'מוסיף…';pending++;
   if(editVehId){
     const oldV=Object.assign({},curV);
-    Object.assign(curV,{name,plate,owner,ownerTg,manager:mgr,mgrTg});render();
+    Object.assign(curV,{name,plate,fuelCard,owner,ownerTg,manager:mgr,mgrTg});render();
     try{
-      const r=await call('editVehicle',editVehId,name,plate,adminPw,owner,opin,ownerTg,mgr,mpin,mgrTg);
+      const r=await call('editVehicle',editVehId,name,plate,adminPw,owner,opin,ownerTg,mgr,mpin,mgrTg,fuelCard);
       if(r&&r.ok){$('addBox').hidden=true;editVehId=null;render()}
       else{Object.assign(curV,oldV);render();vm.appendChild(el('div','alert',(r&&r.error)||'העדכון נכשל.'))}
     }catch(e){Object.assign(curV,oldV);render();vm.appendChild(el('div','alert','שגיאת תקשורת.'))}
   }else{
-    const tmp={id:'tmp'+Date.now(),name,plate,owner,ownerTg,manager:mgr,mgrTg,createdAt:Date.now()};
+    const tmp={id:'tmp'+Date.now(),name,plate,fuelCard,owner,ownerTg,manager:mgr,mgrTg,createdAt:Date.now()};
     vehicles=[...vehicles,tmp];sel=tmp.id;render();
     const fail=m=>{vehicles=vehicles.filter(v=>v.id!==tmp.id);render();vm.appendChild(el('div','alert',m))};
     try{
-      const r=await call('addVehicle',name,plate,adminPw,owner,opin,ownerTg,mgr,mpin,mgrTg);
+      const r=await call('addVehicle',name,plate,adminPw,owner,opin,ownerTg,mgr,mpin,mgrTg,fuelCard);
       if(r&&r.ok){
         const t=vehicles.find(v=>v.id===tmp.id);if(t&&r.id){t.id=r.id;if(sel===tmp.id)sel=r.id}
         $('addBox').hidden=true;render();
@@ -680,11 +729,14 @@ async function book(){
   pending--;$('book').disabled=false;$('book').textContent='שריין';refresh();
 }
 
-const toggleHelp=()=>{const c=$('helpCard');c.hidden=!c.hidden;$('helpBtn').textContent=c.hidden?'❓ הדרכה':'✕ סגור הדרכה'};
-$('helpBtn').onclick=toggleHelp;$('helpClose').onclick=toggleHelp;
-$('loginToggle').onclick=()=>{$('loginBox').hidden=!$('loginBox').hidden};$('loginBtn').onclick=login;$('logout').onclick=logout;
+const setHelp=on=>{$('helpCard').hidden=!on;$('helpBtn').textContent=on?'✕ סגור הדרכה':'❓ הדרכה'};
+const setVeh=on=>{$('vehCard').hidden=!on;$('vehBtn').textContent=on?'✕ סגור':'🚘 פרטי רכבים';if(on){renderVehInfo();$('vehCard').scrollIntoView({behavior:'smooth'})}};
+const toggleHelp=()=>{const on=$('helpCard').hidden;setHelp(on);if(on)setVeh(false)};
+const toggleVeh=()=>{const on=$('vehCard').hidden;setVeh(on);if(on)setHelp(false)};
+$('helpBtn').onclick=toggleHelp;$('helpClose').onclick=toggleHelp;$('vehBtn').onclick=toggleVeh;$('vehClose').onclick=toggleVeh;
+$('loginToggle').onclick=()=>{$('loginBox').hidden=!$('loginBox').hidden};$('loginBtn').onclick=login;
 $('codeBtn').onclick=enter;$('code').onkeydown=e=>{if(e.key==='Enter')enter()};
-$('ownToggle').onclick=()=>{$('ownBox').hidden=!$('ownBox').hidden};$('ownBtn').onclick=ownLogin;$('ownOut').onclick=ownLogout;$('ownNotif').onclick=showNotif;$('adminNotif').onclick=showNotif;$('pushNotif').onclick=showNotif;
+$('ownToggle').onclick=()=>{$('ownBox').hidden=!$('ownBox').hidden};$('ownBtn').onclick=ownLogin;$('roleOut').onclick=disconnectDevice;$('roleNotif').onclick=showNotif;$('pushNotif').onclick=showNotif;
 let prevSt='';
 const syncEnd=()=>{const v=$('st').value;if(!v)return;const en=$('en').value;if(!en||en<v||en===prevSt)$('en').value=v;prevSt=v};
 $('st').addEventListener('input',syncEnd);$('st').addEventListener('change',syncEnd);
@@ -696,10 +748,15 @@ $('cancelVehBtn').onclick=()=>{$('addBox').hidden=true;editVehId=null};
 $('addBtn').onclick=saveVehicle;$('book').onclick=book;
 $('vsel').onchange=()=>{sel=$('vsel').value;render()};
 $('fn').value=LS.get('vh-fn')||'';$('ln').value=LS.get('vh-ln')||'';
+{
+  const nowLoc=d=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate())+'T'+pad(d.getHours())+':'+pad(d.getMinutes());
+  const n=new Date();n.setSeconds(0,0);
+  $('st').value=nowLoc(n);$('en').value=nowLoc(new Date(n.getTime()+36e5));prevSt=$('st').value;
+}
 if(accessCode){
   enterApp();
   try{const c=JSON.parse(LS.get('vh-cache')||'null');if(c&&c.vehicles){vehicles=c.vehicles;bookings=c.bookings;ownerIds=c.ownerIds||[];mgrIds=c.mgrIds||[];notifTargets=c.notifTargets||[];adminPw=c.isAdmin?'dev:'+uid:null;loaded=true}}catch(e){}
-  $('pushBar').hidden=false;oneSignalLogin();render();refresh();
+  oneSignalLogin();render();refresh();
 }else showGate();
 setInterval(()=>{if(accessCode&&!document.hidden)refresh()},20000);
 document.addEventListener('visibilitychange',()=>{if(accessCode&&!document.hidden)refresh()});
