@@ -145,7 +145,7 @@ const LS={get(k){try{return localStorage.getItem(k)}catch(e){return null}},set(k
 let uid=LS.get('vh-uid');if(!uid){uid='u'+Math.random().toString(36).slice(2)+Date.now().toString(36);LS.set('vh-uid',uid)}
 let accessCode=LS.get('vh-code')||'',ownerIds=[],ownerTopics=[];
 let adminPw=null;
-const API='https://script.google.com/macros/s/AKfycbzZXcxNqyLfKRhc4Q-pSzvjT634ubf3UR9uuMiPX3IRIPdZmQmsPNirC4S07QVC2okM/exec';
+const API='https://script.google.com/macros/s/AKfycbxZMVNZNtAIl3oILcpnP6WJfVxzm5Cs1sn9vEJHndUrFLhU00xII49VP5i8-IDL6VFWwA/exec';
 const call=async(fn,...a)=>{
   const r=fn==='getData'
     ?await fetch(API+'?action=data&code='+encodeURIComponent(accessCode)+'&uid='+encodeURIComponent(uid),{credentials:'omit'})
@@ -159,7 +159,7 @@ function showGate(){accessCode='';LS.set('vh-code','');$('gate').hidden=false;$(
 function enterApp(){$('gate').hidden=true;$('app').hidden=false}
 function applyData(d){
   vehicles=d.vehicles.sort((a,b)=>a.createdAt-b.createdAt);bookings=d.bookings;loaded=true;
-  ownerIds=d.myVehicles||[];ownerTopics=d.myTopics||[];adminPw=d.isAdmin?'dev:'+uid:null;
+  ownerIds=d.myVehicles||[];ownerTopics=d.myTopics||[];if(d.isAdmin!==undefined)adminPw=d.isAdmin?'dev:'+uid:null;
   LS.set('vh-cache',JSON.stringify({vehicles,bookings,ownerIds,ownerTopics,isAdmin:!!d.isAdmin}));
   $('warn').textContent='';render();
 }
@@ -380,8 +380,10 @@ function showNotif(){
 async function login(){
   const pw=$('apw').value;$('lmsg').textContent='';
   try{
-    if(await call('adminLogin',pw,uid)){adminPw='dev:'+uid;$('apw').value='';render();refresh()}
-    else $('lmsg').appendChild(el('div','alert','סיסמה שגויה.'));
+    const ok=await call('adminLogin',pw,uid);
+    if(ok===true){adminPw='dev:'+uid;$('apw').value='';render();refresh()}
+    else if(ok===false)$('lmsg').appendChild(el('div','alert','סיסמה שגויה.'));
+    else $('lmsg').appendChild(el('div','alert','השרת לא מעודכן. הדביקו את Code.gs החדש ופרסמו גרסה חדשה (New version).'));
   }catch(e){$('lmsg').appendChild(el('div','alert','הכניסה נכשלה, נסו שוב.'))}
 }
 async function logout(){
