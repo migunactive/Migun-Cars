@@ -235,8 +235,8 @@ s.style.background='#36373a';m.style.webkitMaskImage='none';m.style.maskImage='n
   <label for="vsel">רכב</label><select id="vsel"></select>
   <div id="ownNote" class="warn" hidden style="margin:8px 0 0"></div>
   <div class="row">
-    <div><label for="st">מתאריך ושעה</label><input type="datetime-local" id="st"></div>
-    <div><label for="en">עד תאריך ושעה</label><input type="datetime-local" id="en"></div>
+    <div><label for="st">מתאריך ושעה</label><input type="datetime-local" id="st" step="900"></div>
+    <div><label for="en">עד תאריך ושעה</label><input type="datetime-local" id="en" step="900"></div>
   </div>
   <label for="act">הפעילות</label><textarea id="act" rows="2" placeholder="לאן נוסעים ולמה"></textarea>
   <button class="pri" id="book">שריין</button>
@@ -759,6 +759,7 @@ function showConflict(c){
 
 async function book(){
   showMsg();
+  snap15($('st'));snap15($('en'));
   const fn=$('fn').value.trim(),ln=$('ln').value.trim(),vid=$('vsel').value,act=$('act').value.trim();
   const s=new Date($('st').value).getTime(),e=new Date($('en').value).getTime();
   if(!vid)return showMsg('alert','בחרו רכב.');
@@ -794,7 +795,15 @@ $('codeBtn').onclick=enter;$('code').onkeydown=e=>{if(e.key==='Enter')enter()};
 $('ownToggle').onclick=()=>{$('ownBox').hidden=!$('ownBox').hidden};$('ownBtn').onclick=ownLogin;$('roleOut').onclick=disconnectDevice;$('roleNotif').onclick=showNotif;$('pushNotif').onclick=showNotif;
 let prevSt='';
 const syncEnd=()=>{const v=$('st').value;if(!v)return;const en=$('en').value;if(!en||en<v||en===prevSt)$('en').value=v;prevSt=v};
-$('st').addEventListener('input',syncEnd);$('st').addEventListener('change',syncEnd);
+// שעות בקפיצות של 15 דקות: מעגלים לרבע השעה הקרוב (גם בדפדפנים שמתעלמים מ-step)
+const snap15=inp=>{
+  const v=inp.value;if(!v||v.length<16)return;
+  const m=+v.slice(14,16),r=Math.round(m/15)*15;if(r===m)return;
+  const d=new Date(v);if(isNaN(d))return;d.setMinutes(r,0,0);
+  inp.value=d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate())+'T'+pad(d.getHours())+':'+pad(d.getMinutes());
+};
+$('st').addEventListener('input',syncEnd);$('st').addEventListener('change',()=>{snap15($('st'));syncEnd()});
+$('en').addEventListener('change',()=>snap15($('en')));
 $('weekBtn').onclick=()=>{weekOpen=!weekOpen;renderWeek()};
 $('wPrev').onclick=()=>{weekOff--;renderWeek()};$('wNext').onclick=()=>{weekOff++;renderWeek()};$('wToday').onclick=()=>{weekOff=0;renderWeek()};
 $('addToggle').onclick=()=>openVehForm(null);
@@ -814,7 +823,7 @@ $('fn').addEventListener('input',updateMeBtn);$('ln').addEventListener('input',u
 $('saveMeBtn').onclick=()=>{LS.set('vh-fn',$('fn').value.trim());LS.set('vh-ln',$('ln').value.trim());updateMeBtn()};
 {
   const nowLoc=d=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate())+'T'+pad(d.getHours())+':'+pad(d.getMinutes());
-  const n=new Date();n.setSeconds(0,0);
+  const n=new Date();n.setMinutes(Math.round(n.getMinutes()/15)*15,0,0);
   $('st').value=nowLoc(n);$('en').value=nowLoc(new Date(n.getTime()+36e5));prevSt=$('st').value;
 }
 if(accessCode){
