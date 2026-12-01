@@ -83,7 +83,10 @@ details summary{cursor:pointer;color:var(--pri);margin-top:10px;font-size:14px}
 .helpList li{margin-bottom:4px}
 code.cmd{background:var(--bg);border:1px solid var(--bd);border-radius:6px;padding:2px 6px;font-size:13px;direction:ltr;display:inline-block}
 .empty{color:var(--mut);text-align:center;padding:12px}
-.greetrow{display:flex;justify-content:space-between;align-items:center;gap:8px;margin:2px 2px 12px}
+.greetrow{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin:2px 2px 12px}
+.gbtns{display:flex;gap:6px;align-items:center}
+.toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);max-width:90vw;background:var(--card);color:var(--tx);border:2px solid var(--bd);border-radius:12px;padding:10px 14px;box-shadow:0 6px 24px rgba(0,0,0,.35);z-index:7000;font-weight:600;text-align:center}
+.toast.ok{border-color:var(--ok)}.toast.bad{border-color:var(--bad)}
 .greet{font-size:19px;font-weight:700}
 .btnrow{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:0 0 12px}
 .btnrow button.pri{margin:0;font-size:15px;padding:12px 8px}
@@ -182,9 +185,10 @@ s.style.background='#36373a';m.style.webkitMaskImage='none';m.style.maskImage='n
   </details>
 
   <details class="helpSec">
-    <summary>🌓 מצב כהה / בהיר</summary>
+    <summary>🌓 מצב כהה / בהיר · 🔊 צלילים</summary>
     <ul class="helpList">
       <li>כברירת מחדל התצוגה לפי הגדרות הטלפון. הכפתור לצד הברכה מחליף בין <b>אוטומטי</b>, <b>בהיר</b> ו<b>כהה</b>. הבחירה נשמרת במכשיר עד שתשנו אותה שוב.</li>
+      <li><b>צלילים:</b> צליל מצחיק כששריון הצליח או כשבקשה שלכם אושרה, וצליל עצוב כשבעל הרכב דחה אותה. הכפתור 🔊 לצד הברכה משתיק ומחזיר את הצלילים.</li>
     </ul>
   </details>
 
@@ -229,7 +233,7 @@ s.style.background='#36373a';m.style.webkitMaskImage='none';m.style.maskImage='n
   <div id="nmsg"></div>
 </div>
 <div id="app" hidden>
-<div class="greetrow"><div class="greet" id="greet"></div><button class="iconBtn" id="themeBtn"></button></div>
+<div class="greetrow"><div class="greet" id="greet"></div><div class="gbtns"><button class="iconBtn" id="soundBtn"></button><button class="iconBtn" id="themeBtn"></button></div></div>
 <div class="crown" id="crown" hidden></div>
 <div class="inst" id="instBar" hidden>
   <img class="im" src="icon-192.png" alt="" onerror="this.style.display='none'">
@@ -396,11 +400,12 @@ function saveName(){
   $('nameGate').hidden=true;$('app').hidden=false;$('helpBtn').hidden=false;$('vehBtn').hidden=false;
 }
 function applyData(d){
+  const prevPend=bookings.filter(b=>b.mine&&b.status==='pending'&&String(b.id).indexOf('tmp')!==0);
   vehicles=d.vehicles.sort((a,b)=>a.createdAt-b.createdAt);bookings=d.bookings;loaded=true;
   ownerIds=d.myVehicles||[];mgrIds=d.myManaged||[];notifTargets=d.myTopics||[];
   if(d.isAdmin!==undefined)adminPw=d.isAdmin?'dev:'+uid:null;
   LS.set('vh-cache',JSON.stringify({vehicles,bookings,ownerIds,mgrIds,notifTargets,isAdmin:!!d.isAdmin}));
-  $('warn').textContent='';oneSignalLogin();render();splashReady();
+  $('warn').textContent='';oneSignalLogin();render();splashReady();checkDecisions(prevPend);
 }
 async function enter(){
   const c=$('code').value.trim();$('cmsg').textContent='';if(!c)return;
@@ -611,6 +616,82 @@ function applyTheme(){
 $('themeBtn').onclick=()=>{LS.set('vh-theme',THEMES[(THEMES.indexOf(themeNow())+1)%3]);applyTheme()};
 applyTheme();
 
+// ---- צלילים ----
+// נוצרים בדפדפן עצמו (Web Audio), בלי קבצים. הדפדפן מתיר השמעה רק אחרי שהמשתמש נגע במסך לפחות פעם אחת.
+let actx=null,soundQueued=null;
+const soundOn=()=>LS.get('vh-sound')!=='off';
+function getCtx(){
+  if(!actx){const C=window.AudioContext||window.webkitAudioContext;if(!C)return null;try{actx=new C()}catch(e){return null}}
+  return actx;
+}
+function unlockAudio(){
+  const c=getCtx();if(!c)return;
+  const go=()=>{const q=soundQueued;soundQueued=null;if(q&&Date.now()-q.t<60000&&soundOn()&&c.state==='running')tone(q.k)};
+  if(c.state==='running')go();else c.resume().then(go).catch(()=>{});
+}
+['pointerdown','touchstart','keydown','click'].forEach(ev=>document.addEventListener(ev,unlockAudio,{passive:true}));
+function playSound(kind){
+  if(!soundOn())return;
+  const c=getCtx();if(!c)return;
+  if(c.state==='running'){tone(kind);return}
+  soundQueued={k:kind,t:Date.now()};
+  c.resume().then(()=>{if(c.state==='running'){const q=soundQueued;soundQueued=null;if(q)tone(q.k)}}).catch(()=>{});
+}
+function tone(kind){
+  const c=actx;if(!c)return;
+  const t0=c.currentTime+0.03,master=c.createGain();master.gain.value=0.3;master.connect(c.destination);
+  const voice=(type,f0,f1,st,dur,vol,o2)=>{
+    o2=o2||{};
+    const o=c.createOscillator(),g=c.createGain(),s=t0+st;
+    o.type=type;o.frequency.setValueAtTime(f0,s);
+    if(f1&&f1!==f0)o.frequency.exponentialRampToValueAtTime(f1,s+dur);
+    g.gain.setValueAtTime(0.0001,s);g.gain.exponentialRampToValueAtTime(vol,s+0.03);
+    g.gain.setValueAtTime(vol,s+Math.max(0.04,dur-0.12));g.gain.exponentialRampToValueAtTime(0.0001,s+dur);
+    let node=o;
+    if(o2.lp){const f=c.createBiquadFilter();f.type='lowpass';f.Q.value=4;f.frequency.setValueAtTime(o2.lp[0],s);f.frequency.linearRampToValueAtTime(o2.lp[1],s+dur*0.45);f.frequency.linearRampToValueAtTime(o2.lp[0],s+dur);o.connect(f);node=f}
+    node.connect(g);g.connect(master);
+    if(o2.vib){const l=c.createOscillator(),lg=c.createGain();l.frequency.value=o2.vib[0];lg.gain.value=o2.vib[1];l.connect(lg);lg.connect(o.frequency);l.start(s);l.stop(s+dur+0.05)}
+    o.start(s);o.stop(s+dur+0.05);
+  };
+  if(kind==='sad'){
+    // טרומבון עצוב: וואה-וואה-וואה-וואאאה
+    voice('sawtooth',233,233,0,0.4,0.5,{lp:[500,1300]});
+    voice('sawtooth',220,220,0.44,0.4,0.5,{lp:[500,1300]});
+    voice('sawtooth',208,208,0.88,0.4,0.5,{lp:[500,1300]});
+    voice('sawtooth',196,168,1.32,1.0,0.55,{lp:[500,1200],vib:[5.5,6]});
+  }else{
+    // שריקת "סלייד" + שלוש צפצופים + בוינג
+    voice('sine',300,1500,0,0.32,0.8,{vib:[18,25]});
+    voice('square',784,784,0.34,0.09,0.22);
+    voice('square',988,988,0.44,0.09,0.22);
+    voice('square',1319,1319,0.54,0.13,0.22);
+    voice('sine',520,140,0.72,0.5,0.9,{vib:[14,35]});
+  }
+}
+function applySound(){
+  $('soundBtn').textContent=soundOn()?'🔊':'🔇';
+  $('soundBtn').title=soundOn()?'צלילים פועלים (לחיצה להשתקה)':'צלילים מושתקים (לחיצה להפעלה)';
+  $('soundBtn').setAttribute('aria-label',$('soundBtn').title);
+}
+$('soundBtn').onclick=()=>{LS.set('vh-sound',soundOn()?'off':'on');applySound();if(soundOn())playSound('funny')};
+applySound();
+let toastT=null;
+function toast(text,kind){
+  let t=$('toast');if(!t){t=el('div','toast');t.id='toast';t.setAttribute('role','status');document.body.appendChild(t)}
+  t.className='toast '+(kind||'');t.textContent=text;t.hidden=false;
+  clearTimeout(toastT);toastT=setTimeout(()=>{t.hidden=true},6000);
+}
+// בקשה ממתינה שלי שאושרה או נדחתה (נמצאת מהרענון האוטומטי)
+const quietIds=new Set();
+function checkDecisions(prevPend){
+  prevPend.forEach(p=>{
+    const n=bookings.find(x=>x.id===p.id),v=vehicles.find(x=>x.id===p.vehicleId),vn=v?v.name:'';
+    if(n){if(n.status!=='pending'){playSound('funny');toast('✓ הבקשה שלך אושרה: '+vn+' · '+hm(n.start)+'–'+hm(n.end),'ok')}}
+    else if(!quietIds.has(p.id)&&Date.now()-p.createdAt>15000){playSound('sad');toast('✕ הבקשה שלך נדחתה: '+vn,'bad')}
+    quietIds.delete(p.id);
+  });
+}
+
 // ---- ברכה לפי שעה ----
 function greetText(){
   const hr=new Date().getHours();
@@ -761,6 +842,7 @@ async function refresh(){
 
 async function cancel(id){
   if(!confirm('למחוק את השריון?'))return;
+  quietIds.add(id);
   const old=bookings;bookings=bookings.filter(b=>b.id!==id);render();pending++;
   try{const r=await call('cancelBooking',id,adminPw,uid);if(!r||!r.ok)throw 0}
   catch(e){bookings=old;render();showMsg('alert','המחיקה נכשלה.')}
@@ -779,8 +861,8 @@ async function decide(b,dec){
   if(dec==='reject'&&!confirm('לדחות את הבקשה?'))return;
   const old=bookings;
   bookings=dec==='approve'?bookings.map(x=>x.id===b.id?Object.assign({},x,{status:'approved'}):x):bookings.filter(x=>x.id!==b.id);
-  render();pending++;
-  try{const r=await call('decideBooking',b.id,dec,uid,adminPw);if(!r||!r.ok)throw 0}
+  quietIds.add(b.id);render();pending++;
+  try{const r=await call('decideBooking',b.id,dec,uid,adminPw);if(!r||!r.ok)throw 0;playSound(dec==='approve'?'funny':'sad')}
   catch(e){bookings=old;render();try{alert('הפעולה נכשלה, נסו שוב.')}catch(_){}}
   pending--;refresh();
 }
@@ -1014,7 +1096,7 @@ async function book(){
   try{
     const r=await call('addBooking',{vehicleId:vid,name:tmp.name,userId:uid,start:s,end:e,activity:act});
     if(r.conflict){drop();showConflict(r.conflict)}
-    else if(r.ok){const t=bookings.find(x=>x.id===tmp.id);if(t){if(r.id)t.id=r.id;if(r.status)t.status=r.status}$('act').value='';resetMyName();showMsg('ok',r.status==='pending'?'✓ הבקשה נשלחה לאישור הבעלים. היא תופיע כממתינה עד שיאשר.':'✓ הרכב שוריין בהצלחה.');render()}
+    else if(r.ok){const t=bookings.find(x=>x.id===tmp.id);if(t){if(r.id)t.id=r.id;if(r.status)t.status=r.status}$('act').value='';resetMyName();showMsg('ok',r.status==='pending'?'✓ הבקשה נשלחה לאישור הבעלים. היא תופיע כממתינה עד שיאשר.':'✓ הרכב שוריין בהצלחה.');render();playSound('funny')}
     else{drop();showMsg('alert',r.error||'השריון נכשל.')}
   }catch(err){drop();showMsg('alert','השריון נכשל. נסו שוב.')}
   pending--;$('book').disabled=false;$('book').textContent='שריין';refresh();
