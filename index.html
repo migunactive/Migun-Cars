@@ -4,6 +4,13 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Migun's Cars</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="theme-color" content="#0a1119">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Migun's Cars">
 <style>
 :root{--bg:#f6f7f9;--card:#fff;--tx:#1b1f24;--mut:#667085;--bd:#e2e5ea;--pri:#2563eb;--prt:#fff;--ok:#15803d;--okb:#dcfce7;--bad:#b91c1c;--badb:#fee2e2;--warn:#b45309;--warnb:#fef3c7;color-scheme:light dark}
 @media (prefers-color-scheme:dark){:root{--bg:#111418;--card:#1a1f26;--tx:#eef1f5;--mut:#9aa4b2;--bd:#2c333d;--pri:#5b8def;--prt:#0b1220;--ok:#4ade80;--okb:#14301f;--bad:#f87171;--badb:#3b1616;--warn:#fbbf24;--warnb:#3a2b0b}}
@@ -28,6 +35,9 @@ h1{font-size:20px;margin:0}h2{font-size:16px;margin:0 0 8px}
 label{display:block;font-size:13px;color:var(--mut);margin:8px 0 3px}
 input,textarea,select{width:100%;font:inherit;color:var(--tx);background:var(--bg);border:1px solid var(--bd);border-radius:10px;padding:10px}
 .row{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.row>*{min-width:0}
+input[type=datetime-local]{min-width:0;max-width:100%}
+@media (max-width:520px){.row.dt{grid-template-columns:1fr}}
 .subBox{border-top:1px solid var(--bd);margin-top:10px;padding-top:4px}
 button.pri{width:100%;margin-top:12px;background:var(--pri);color:var(--prt);border:0;border-radius:12px;padding:12px;font:inherit;font-weight:700;cursor:pointer}
 button.pri:disabled{opacity:.6}
@@ -70,6 +80,30 @@ details summary{cursor:pointer;color:var(--pri);margin-top:10px;font-size:14px}
 .helpList li{margin-bottom:4px}
 code.cmd{background:var(--bg);border:1px solid var(--bd);border-radius:6px;padding:2px 6px;font-size:13px;direction:ltr;display:inline-block}
 .empty{color:var(--mut);text-align:center;padding:12px}
+.greet{font-size:19px;font-weight:700;margin:2px 2px 12px}
+.btnrow{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:0 0 12px}
+.btnrow button.pri{margin:0;font-size:15px;padding:12px 8px}
+.inst{display:flex;align-items:center;gap:10px;background:var(--card);border:1px solid var(--pri);border-radius:12px;padding:10px 12px;margin:0 0 12px;font-size:14px}
+.inst .im{width:40px;height:40px;border-radius:10px;flex:none}
+.inst .it{flex:1;min-width:0}
+.inst button.pri{width:auto;margin:0;padding:8px 14px}
+.crown{position:relative;overflow:hidden;border-radius:16px;padding:14px 12px;margin:0 0 12px;text-align:center;color:#f3e2a9;border:2px solid transparent;background:linear-gradient(135deg,#17120a,#33270b 50%,#17120a) padding-box,linear-gradient(135deg,#f6d365,#c8932b 40%,#fff1b8 60%,#b8860b) border-box;box-shadow:0 6px 22px rgba(200,147,43,.28)}
+.crown::after{content:"";position:absolute;top:0;bottom:0;left:0;width:60px;background:linear-gradient(100deg,transparent,rgba(255,255,255,.22),transparent);transform:translateX(-120px) skewX(-20deg);animation:shine 5s ease-in-out infinite;pointer-events:none}
+@keyframes shine{0%,55%{transform:translateX(-120px) skewX(-20deg)}100%{transform:translateX(900px) skewX(-20deg)}}
+.crown .cr{font-size:34px;line-height:1;display:inline-block;animation:bob 2.4s ease-in-out infinite;filter:drop-shadow(0 2px 6px rgba(246,211,101,.6))}
+@keyframes bob{50%{transform:translateY(-4px) rotate(-4deg)}}
+.crown .ck{font-size:12px;letter-spacing:.4px;color:#d9b95b;margin-top:2px}
+.crown .ct{font-size:18px;font-weight:800;margin-top:2px}
+.crown .ct .tx{background:linear-gradient(90deg,#f6d365,#fff1b8,#f6d365);-webkit-background-clip:text;background-clip:text;color:transparent}
+.crown .cn{font-size:25px;font-weight:800;color:#fff;margin:2px 0}
+.crown .cw{font-size:14px;color:#e9d9a5}
+.crown .cme{font-size:14px;font-weight:700;color:#fff1b8;margin-top:4px}
+.crown .cx{position:absolute;top:4px;inset-inline-end:6px;background:none;border:0;color:#c9b172;font-size:16px;cursor:pointer;padding:6px;z-index:2}
+.crown .sp{position:absolute;font-size:15px;animation:twk 2.2s ease-in-out infinite;pointer-events:none}
+.crown .s1{top:12px;inset-inline-start:14%}.crown .s2{top:44%;inset-inline-start:5%;animation-delay:.7s}.crown .s3{bottom:12px;inset-inline-end:12%;animation-delay:1.3s}.crown .s4{top:30%;inset-inline-end:6%;animation-delay:.3s}
+@keyframes twk{0%,100%{opacity:.15;transform:scale(.7)}50%{opacity:1;transform:scale(1.15)}}
+@media (prefers-reduced-motion:reduce){.crown::after,.crown .cr,.crown .sp{animation:none}}
+#confetti{position:fixed;inset:0;z-index:8000;pointer-events:none}
 .vtbl{width:100%;border-collapse:collapse;font-size:14px}
 .vtbl th,.vtbl td{border-bottom:1px solid var(--bd);padding:8px 6px;text-align:start}
 .vtbl th{color:var(--mut);font-size:13px;font-weight:600}
@@ -110,7 +144,7 @@ s.style.background='#36373a';m.style.webkitMaskImage='none';m.style.maskImage='n
       <li><b>בדיקת זמינות:</b> בוחרים רכב מהכרטיסיות למעלה (ירוק = פנוי עכשיו, אדום = בשימוש) או לוחצים על <b>📅 תצוגת שבוע</b> ולוחצים על יום פנוי.</li>
       <li><b>מילוי טופס השריון:</b> מזינים שם פרטי ומשפחה (נשמרים אוטומטית לפעמים הבאות), בוחרים תאריך ושעת התחלה וסיום, כותבים את מטרת הנסיעה ולוחצים <b>שריין</b>.</li>
       <li><b>רכב אישי (עם סמל 🔑):</b> השריון נשלח אוטומטית לאישור בעל הרכב ומופיע בכתום כ״ממתין לאישור״ עד שיאשר.</li>
-      <li><b>ביטול שריון:</b> ביומן הפעילות של הרכב למטה לוחצים על <b>ביטול השריון שלי</b> מתחת לשריון הרלוונטי.</li>
+      <li><b>ביטול שריון:</b> בכרטיס <b>📋 ההזמנות שלי</b>, או ביומן הפעילות של הרכב למטה, לוחצים על ביטול מתחת לשריון הרלוונטי.</li>
     </ol>
   </details>
 
@@ -132,6 +166,22 @@ s.style.background='#36373a';m.style.webkitMaskImage='none';m.style.maskImage='n
       <li><b>בדיקה:</b> לוחצים על <b>📲 שלחו לי הודעת בדיקה לדפדפן</b>. ההודעה אמורה להגיע תוך כמה שניות, גם כשהאתר סגור.</li>
       <li><b>אם זה לא עובד:</b> ייתכן שהדפדפן חוסם התראות לאתר. לוחצים על סמל המנעול ליד כתובת האתר, בוחרים הגדרות אתר, מאפשרים התראות ומרעננים את הדף.</li>
       <li><b>במקביל לטלגרם:</b> בעלים, אחראי רכב ומנהלים יכולים להפעיל Push וטלגרם יחד; כל ערוץ עובד בנפרד.</li>
+    </ol>
+  </details>
+
+  <details class="helpSec">
+    <summary>📋 ההזמנות שלי ו-👑 תואר השבוע</summary>
+    <ul class="helpList">
+      <li><b>ההזמנות שלי:</b> הכפתור <b>📋 ההזמנות שלי</b> מציג את השריונים שבוצעו מהמכשיר הזה: קרובים (עם אפשרות ביטול) והיסטוריה. המספר בסוגריים הוא מספר השריונים הקרובים.</li>
+      <li><b>תואר השבוע:</b> בראש העמוד מוצג בכל שבוע תואר למי שבלט בשבוע שעבר, למשל הציפור המוקדמת או ינשוף הלילה. התואר מחושב מהשריונים בגיליון והוא זהה לכולם. אפשר לסגור אותו עם ✕.</li>
+    </ul>
+  </details>
+
+  <details class="helpSec">
+    <summary>📲 התקנה כאפליקציה במסך הבית</summary>
+    <ol class="helpList">
+      <li><b>אנדרואיד (Chrome):</b> לוחצים על <b>התקן</b> בסרגל שבראש העמוד, או על ⋮ ואז <b>התקנת אפליקציה</b> / <b>הוסף למסך הבית</b>.</li>
+      <li><b>אייפון (Safari):</b> לוחצים על ⬆️ שיתוף ואז <b>הוסף למסך הבית</b>. באייפון האפליקציה שבמסך הבית נפתחת בנפרד מהדפדפן, ולכן יש להזין בה שוב את קוד הכניסה והשם פעם אחת.</li>
     </ol>
   </details>
 
@@ -168,16 +218,30 @@ s.style.background='#36373a';m.style.webkitMaskImage='none';m.style.maskImage='n
   <div id="nmsg"></div>
 </div>
 <div id="app" hidden>
+<div class="greet" id="greet"></div>
+<div class="crown" id="crown" hidden></div>
+<div class="inst" id="instBar" hidden>
+  <img class="im" src="icon-192.png" alt="" onerror="this.style.display='none'">
+  <div class="it"><b>התקנה למסך הבית</b><div id="instTxt" style="color:var(--mut);font-size:13px"></div></div>
+  <button class="pri" id="instBtn" hidden>התקן</button>
+  <button class="lnk" id="instX" aria-label="סגור">✕</button>
+</div>
 <div id="warn"></div>
 <div class="ok" id="pushBar" hidden style="margin:0 0 12px">🔔 התראות למכשיר הזה · <button class="lnk" id="pushNotif">הגדרות התראות</button></div>
 <div id="roleBar" class="ok" hidden style="margin:0 0 12px"><span id="roleTxt">מצב בעל רכב</span> · <button class="lnk" id="roleNotif">🔔 הגדרות התראות</button> · <button class="lnk" id="roleOut">ניתוק מכשיר</button></div>
 <div class="card" id="notifBox" hidden><h2>🔔 הגדרות התראה</h2><div id="notifBody"></div></div>
 
-<button class="pri" id="weekBtn" style="margin:0 0 12px">📅 תצוגת שבוע</button>
+<div class="btnrow"><button class="pri" id="weekBtn">📅 תצוגת שבוע</button><button class="pri" id="myBtn">📋 ההזמנות שלי</button></div>
 <div class="card" id="weekCard" hidden>
   <div class="wnav"><button id="wPrev">‹ הקודם</button><b id="wRange"></b><button id="wNext">הבא ›</button></div>
   <div class="wkw" id="week"></div>
   <div style="margin-top:8px"><button class="lnk" id="wToday">חזרה להיום</button> <span class="m" style="color:var(--mut);font-size:13px">· לחיצה על תא ממלאת את טופס השריון</span></div>
+</div>
+
+<div class="card" id="myCard" hidden>
+  <h2>📋 ההזמנות שלי</h2>
+  <div id="myList"></div>
+  <div style="margin-top:10px;text-align:end"><button class="lnk" id="myClose">✕ סגור</button></div>
 </div>
 
 <div class="card" id="apprCard" hidden>
@@ -234,7 +298,7 @@ s.style.background='#36373a';m.style.webkitMaskImage='none';m.style.maskImage='n
   <button class="lnk" id="saveMeBtn" hidden style="margin:6px 0 0">💾 שמור כשם שלי במכשיר הזה</button>
   <label for="vsel">רכב</label><select id="vsel"></select>
   <div id="ownNote" class="warn" hidden style="margin:8px 0 0"></div>
-  <div class="row">
+  <div class="row dt">
     <div><label for="st">מתאריך ושעה</label><input type="datetime-local" id="st" step="900"></div>
     <div><label for="en">עד תאריך ושעה</label><input type="datetime-local" id="en" step="900"></div>
   </div>
@@ -317,7 +381,7 @@ function enterApp(){
 function saveName(){
   const f=$('nfn').value.trim(),l=$('nln').value.trim();$('nmsg').textContent='';
   if(!f||!l){$('nmsg').appendChild(el('div','alert','מלאו שם פרטי ושם משפחה.'));return}
-  LS.set('vh-fn',f);LS.set('vh-ln',l);$('fn').value=f;$('ln').value=l;
+  LS.set('vh-fn',f);LS.set('vh-ln',l);$('fn').value=f;$('ln').value=l;renderGreet();renderCrown();
   $('nameGate').hidden=true;$('app').hidden=false;$('helpBtn').hidden=false;$('vehBtn').hidden=false;
 }
 function applyData(d){
@@ -446,6 +510,7 @@ function render(){
   }
   renderVehInfo();
   renderWeek();
+  renderGreet();renderCrown();renderMy();
 }
 
 function renderVehInfo(){
@@ -506,6 +571,145 @@ function renderWeek(){
     tb.appendChild(tr);
   });
   t.appendChild(tb);w.appendChild(t);
+}
+
+// ---- התקנה למסך הבית ----
+let deferredInstall=null;
+const isStandalone=()=>(window.matchMedia&&matchMedia('(display-mode: standalone)').matches)||navigator.standalone===true;
+const isIOS=()=>/iphone|ipad|ipod/i.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
+function renderInstall(){
+  const bar=$('instBar');
+  if(isStandalone()||LS.get('vh-inst-x')==='1'){bar.hidden=true;return}
+  if(deferredInstall){$('instTxt').textContent='הוסיפו את האפליקציה למסך הבית לפתיחה מהירה.';$('instBtn').hidden=false;bar.hidden=false}
+  else if(isIOS()){$('instTxt').textContent='בספארי: לחצו על ⬆️ שיתוף ואז "הוסף למסך הבית".';$('instBtn').hidden=true;bar.hidden=false}
+  else bar.hidden=true;
+}
+window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();deferredInstall=e;renderInstall()});
+window.addEventListener('appinstalled',()=>{deferredInstall=null;$('instBar').hidden=true});
+
+// ---- ברכה לפי שעה ----
+function greetText(){
+  const hr=new Date().getHours();
+  const p=hr>=5&&hr<12?'בוקר טוב':hr>=12&&hr<15?'צהריים טובים':hr>=15&&hr<18?'אחר הצהריים טובים':hr>=18&&hr<22?'ערב טוב':'לילה טוב';
+  const n=(LS.get('vh-fn')||'').trim();
+  return p+(n?' '+n:'')+' 😊';
+}
+const renderGreet=()=>{$('greet').textContent=greetText()};
+
+// ---- ההזמנות שלי ----
+let myOpen=false;
+function renderMy(){
+  const now=Date.now(),mine=bookings.filter(b=>b.mine);
+  const upN=mine.filter(b=>b.end>=now).length;
+  $('myCard').hidden=!myOpen;
+  $('myBtn').textContent=myOpen?'✕ סגירת ההזמנות שלי':'📋 ההזמנות שלי'+(upN?' ('+upN+')':'');
+  if(!myOpen)return;
+  const box=$('myList');box.textContent='';
+  if(!mine.length){box.appendChild(el('div','empty','עדיין אין שריונים מהמכשיר הזה. שריון חדש יופיע כאן.'));return}
+  const myName=((LS.get('vh-fn')||'')+' '+(LS.get('vh-ln')||'')).trim();
+  const row=b=>{
+    const v=vehicles.find(x=>x.id===b.vehicleId);
+    const pend=b.status==='pending',past=b.end<now,live=!pend&&b.start<=now&&b.end>now;
+    const r=el('div','bk'+(pend?' pend':past?' past':live?' live':''));
+    const tm=el('div','tm');
+    tm.appendChild(el('div','tt',sameDay(b)?hm(b.start)+' – '+hm(b.end):hm(b.start)+' ←'));
+    tm.appendChild(el('div','m',sameDay(b)?dayLabel(b.start):'עד '+fmt(b.end)));
+    r.appendChild(tm);
+    const bd=el('div','bd2');
+    bd.appendChild(el('div','t',(v?v.name:'רכב שנמחק')+(pend?' · ממתין לאישור הבעלים':live?' · בשימוש עכשיו':'')));
+    bd.appendChild(el('div','m',b.activity));
+    if(b.name&&myName&&b.name.trim()!==myName)bd.appendChild(el('div','m','עבור: '+b.name));
+    if(!past){const d=el('button','del','ביטול השריון');d.onclick=()=>cancel(b.id);bd.appendChild(d)}
+    r.appendChild(bd);return r;
+  };
+  const up=mine.filter(b=>b.end>=now).sort((x,y)=>x.start-y.start);
+  const past=mine.filter(b=>b.end<now).sort((x,y)=>y.start-x.start);
+  if(up.length){box.appendChild(el('div','dh','קרובים ('+up.length+')'));up.forEach(b=>box.appendChild(row(b)))}
+  else box.appendChild(el('div','empty','אין שריונים קרובים.'));
+  if(past.length){
+    const dt=document.createElement('details');dt.appendChild(el('summary',null,'היסטוריה ('+past.length+')'));
+    past.forEach(b=>dt.appendChild(row(b)));box.appendChild(dt);
+  }
+}
+
+// ---- תואר שבועי ----
+// מחושב אצל כל משתמש מאותם שריונים (שבוע קודם, ראשון עד שבת), לכן כולם רואים את אותו תואר ואותו זוכה.
+const weekStart=off=>{const d=new Date();d.setHours(0,0,0,0);d.setDate(d.getDate()-d.getDay()+off*7);return d};
+const nk=s=>String(s||'').replace(/\s+/g,' ').trim().toLowerCase();
+const mod=ms=>{const d=new Date(ms);return d.getHours()*60+d.getMinutes()};
+const hhmm=m=>pad(Math.floor(m/60)%24)+':'+pad(m%60);
+const DAYN=['ראשון','שני','שלישי','רביעי','חמישי','שישי','שבת'];
+const fmtH=x=>{const r=Math.round(x*2)/2;return Number.isInteger(r)?String(r):r.toFixed(1)};
+function bestOf(groups,score,min){
+  let best=null;
+  groups.forEach((g,k)=>{const s=score(g);if(s==null||s<min)return;if(!best||s>best.s||(s===best.s&&k<best.k))best={g,s,k}});
+  return best;
+}
+const CATS=[
+  {ico:'🏆',title:'גביע הנסיעות',pick:G=>{const b=bestOf(G,g=>g.list.length,2);return b&&{g:b.g,why:b.s+' שריונים בשבוע שעבר'}}},
+  {ico:'🌅',title:'מדליית הציפור המוקדמת',pick:G=>{
+    const b=bestOf(G,g=>{const m=g.list.map(x=>mod(x.start)).filter(x=>x>=180&&x<=510);return m.length?-Math.min(...m):null},-510);
+    if(!b)return null;const x=b.g.list.filter(y=>{const m=mod(y.start);return m>=180&&m<=510}).sort((p,q)=>mod(p.start)-mod(q.start))[0];
+    return {g:b.g,why:'יציאה כבר ב-'+hhmm(mod(x.start))+' ביום '+DAYN[new Date(x.start).getDay()]}}},
+  {ico:'⏱️',title:'כתר ההתמדה',pick:G=>{const b=bestOf(G,g=>g.hours,3);return b&&{g:b.g,why:fmtH(b.s)+' שעות שריון בשבוע שעבר'}}},
+  {ico:'🦉',title:'מדליית ינשוף הלילה',pick:G=>{
+    const late=m=>m>=1260?m:(m<=180?m+1440:null);
+    const b=bestOf(G,g=>{const m=g.list.map(x=>late(mod(x.end))).filter(x=>x!=null);return m.length?Math.max(...m):null},1260);
+    if(!b)return null;const x=b.g.list.filter(y=>late(mod(y.end))!=null).sort((p,q)=>late(mod(q.end))-late(mod(p.end)))[0];
+    return {g:b.g,why:'חזרה רק ב-'+hhmm(mod(x.end))+' ביום '+DAYN[new Date(x.end).getDay()]}}},
+  {ico:'🧭',title:'אות החוקר',pick:G=>{const b=bestOf(G,g=>g.veh.size,2);return b&&{g:b.g,why:b.s+' רכבים שונים בשבוע שעבר'}}},
+  {ico:'🛣️',title:'גביע המרתון',pick:G=>{const b=bestOf(G,g=>g.longest,4);return b&&{g:b.g,why:'שריון אחד של '+(b.s>=24?(Math.round(b.s/24*2)/2===1?'יממה':fmtH(b.s/24)+' ימים'):fmtH(b.s)+' שעות')}}}
+];
+function weeklyTitle(){
+  const cur=weekStart(0),prev=weekStart(-1),a=prev.getTime(),z=cur.getTime();
+  const G=new Map();
+  bookings.forEach(b=>{
+    if(b.status==='pending'||String(b.id).indexOf('tmp')===0||!(b.start>=a&&b.start<z))return;
+    const k=nk(b.name);if(!k)return;
+    let g=G.get(k);if(!g){g={name:String(b.name).trim(),list:[],veh:new Set(),hours:0,longest:0};G.set(k,g)}
+    g.list.push(b);g.veh.add(b.vehicleId);
+    const h=(Math.min(b.end,z)-b.start)/36e5;g.hours+=h;if(h>g.longest)g.longest=h;
+  });
+  if(!G.size)return null;
+  const idx=Math.floor(cur.getTime()/(7*864e5));
+  for(let i=0;i<CATS.length;i++){
+    const c=CATS[(idx+i)%CATS.length],r=c.pick(G);
+    if(r)return {cat:c,name:r.g.name,why:r.why,from:prev,to:new Date(z-864e5)};
+  }
+  return null;
+}
+let crownSig='';
+function renderCrown(){
+  const box=$('crown'),t=weeklyTitle(),wk=String(weekStart(0).getTime());
+  if(!t||LS.get('vh-crown-x')===wk){box.hidden=true;crownSig='';return}
+  const myName=nk((LS.get('vh-fn')||'')+' '+(LS.get('vh-ln')||'')),me=!!myName&&nk(t.name)===myName;
+  const sig=[wk,t.cat.title,t.name,t.why,me].join('|');
+  box.hidden=false;if(sig===crownSig)return;crownSig=sig;
+  box.textContent='';
+  const x=el('button','cx','✕');x.setAttribute('aria-label','סגור');x.onclick=()=>{LS.set('vh-crown-x',wk);box.hidden=true};box.appendChild(x);
+  ['s1','s2','s3','s4'].forEach(c=>box.appendChild(el('span','sp '+c,'✨')));
+  box.appendChild(el('div','cr','👑'));
+  const dm=d=>d.getDate()+'/'+(d.getMonth()+1);
+  box.appendChild(el('div','ck','תואר השבוע · סיכום '+dm(t.from)+'–'+dm(t.to)));
+  const ct=el('div','ct');ct.appendChild(document.createTextNode(t.cat.ico+' '));ct.appendChild(el('span','tx',t.cat.title));box.appendChild(ct);
+  box.appendChild(el('div','cn',t.name));
+  box.appendChild(el('div','cw',t.why));
+  if(me)box.appendChild(el('div','cme','🎉 זה אתה! כל הכבוד'));
+  if(LS.get('vh-confetti')!==wk){LS.set('vh-confetti',wk);afterSplash(()=>confetti(me?140:70))}
+}
+function afterSplash(fn){let k=0;const iv=setInterval(()=>{k++;if($('splash').classList.contains('out')||k>60){clearInterval(iv);setTimeout(fn,400)}},250)}
+function confetti(n){
+  if(window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches)return;
+  const c=document.createElement('canvas');c.id='confetti';document.body.appendChild(c);
+  const W=c.width=innerWidth,H=c.height=innerHeight,x=c.getContext('2d');
+  const cols=['#f6d365','#fda085','#5b8def','#4ade80','#ffffff','#f87171'];
+  const ps=[...Array(n)].map(()=>({x:W/2+(Math.random()-.5)*W*.3,y:H*.28,vx:(Math.random()-.5)*10,vy:-Math.random()*10-3,s:5+Math.random()*5,c:cols[Math.random()*cols.length|0],r:Math.random()*6,vr:(Math.random()-.5)*.4}));
+  const t0=performance.now();
+  (function f(){
+    const e=performance.now()-t0;x.clearRect(0,0,W,H);
+    ps.forEach(p=>{p.vy+=.28;p.x+=p.vx;p.y+=p.vy;p.vx*=.99;p.r+=p.vr;x.save();x.translate(p.x,p.y);x.rotate(p.r);x.globalAlpha=Math.max(0,1-e/2600);x.fillStyle=p.c;x.fillRect(-p.s/2,-p.s/3,p.s,p.s*.6);x.restore()});
+    if(e<2600)requestAnimationFrame(f);else c.remove();
+  })();
 }
 
 let pending=0,rseq=0;
@@ -805,6 +1009,9 @@ const snap15=inp=>{
 $('st').addEventListener('input',syncEnd);$('st').addEventListener('change',()=>{snap15($('st'));syncEnd()});
 $('en').addEventListener('change',()=>snap15($('en')));
 $('weekBtn').onclick=()=>{weekOpen=!weekOpen;renderWeek()};
+$('myBtn').onclick=()=>{myOpen=!myOpen;renderMy();if(myOpen)$('myCard').scrollIntoView({behavior:'smooth'})};$('myClose').onclick=()=>{myOpen=false;renderMy()};
+$('instBtn').onclick=async()=>{if(!deferredInstall)return;deferredInstall.prompt();try{await deferredInstall.userChoice}catch(e){}deferredInstall=null;renderInstall()};
+$('instX').onclick=()=>{LS.set('vh-inst-x','1');$('instBar').hidden=true};
 $('wPrev').onclick=()=>{weekOff--;renderWeek()};$('wNext').onclick=()=>{weekOff++;renderWeek()};$('wToday').onclick=()=>{weekOff=0;renderWeek()};
 $('addToggle').onclick=()=>openVehForm(null);
 $('editToggle').onclick=()=>{const v=vehicles.find(x=>x.id===sel);if(v)openVehForm(v)};
@@ -820,7 +1027,7 @@ const myFn=()=>LS.get('vh-fn')||'',myLn=()=>LS.get('vh-ln')||'';
 function updateMeBtn(){const f=$('fn').value.trim(),l=$('ln').value.trim();$('saveMeBtn').hidden=!(f&&l&&(f!==myFn()||l!==myLn()))}
 function resetMyName(){$('fn').value=myFn();$('ln').value=myLn();updateMeBtn()}
 $('fn').addEventListener('input',updateMeBtn);$('ln').addEventListener('input',updateMeBtn);
-$('saveMeBtn').onclick=()=>{LS.set('vh-fn',$('fn').value.trim());LS.set('vh-ln',$('ln').value.trim());updateMeBtn()};
+$('saveMeBtn').onclick=()=>{LS.set('vh-fn',$('fn').value.trim());LS.set('vh-ln',$('ln').value.trim());updateMeBtn();renderGreet();renderCrown()};
 {
   const nowLoc=d=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate())+'T'+pad(d.getHours())+':'+pad(d.getMinutes());
   const n=new Date();n.setMinutes(Math.round(n.getMinutes()/15)*15,0,0);
@@ -831,6 +1038,8 @@ if(accessCode){
   try{const c=JSON.parse(LS.get('vh-cache')||'null');if(c&&c.vehicles){vehicles=c.vehicles;bookings=c.bookings;ownerIds=c.ownerIds||[];mgrIds=c.mgrIds||[];notifTargets=c.notifTargets||[];adminPw=c.isAdmin?'dev:'+uid:null;loaded=true}}catch(e){}
   oneSignalLogin();render();refresh();
 }else showGate();
+renderInstall();renderGreet();
+setInterval(renderGreet,60000);
 setInterval(()=>{if(accessCode&&!document.hidden)refresh()},20000);
 document.addEventListener('visibilitychange',()=>{if(accessCode&&!document.hidden)refresh()});
 </script>
