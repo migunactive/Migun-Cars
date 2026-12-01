@@ -8,12 +8,15 @@
 <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <meta name="theme-color" content="#0a1119">
+<script>try{var t=localStorage.getItem('vh-theme');if(t==='light'||t==='dark')document.documentElement.setAttribute('data-theme',t)}catch(e){}</script>
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Migun's Cars">
 <style>
 :root{--bg:#f6f7f9;--card:#fff;--tx:#1b1f24;--mut:#667085;--bd:#e2e5ea;--pri:#2563eb;--prt:#fff;--ok:#15803d;--okb:#dcfce7;--bad:#b91c1c;--badb:#fee2e2;--warn:#b45309;--warnb:#fef3c7;color-scheme:light dark}
-@media (prefers-color-scheme:dark){:root{--bg:#111418;--card:#1a1f26;--tx:#eef1f5;--mut:#9aa4b2;--bd:#2c333d;--pri:#5b8def;--prt:#0b1220;--ok:#4ade80;--okb:#14301f;--bad:#f87171;--badb:#3b1616;--warn:#fbbf24;--warnb:#3a2b0b}}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#111418;--card:#1a1f26;--tx:#eef1f5;--mut:#9aa4b2;--bd:#2c333d;--pri:#5b8def;--prt:#0b1220;--ok:#4ade80;--okb:#14301f;--bad:#f87171;--badb:#3b1616;--warn:#fbbf24;--warnb:#3a2b0b}}
+:root[data-theme=dark]{--bg:#111418;--card:#1a1f26;--tx:#eef1f5;--mut:#9aa4b2;--bd:#2c333d;--pri:#5b8def;--prt:#0b1220;--ok:#4ade80;--okb:#14301f;--bad:#f87171;--badb:#3b1616;--warn:#fbbf24;--warnb:#3a2b0b;color-scheme:dark}
+:root[data-theme=light]{color-scheme:light}
 *{box-sizing:border-box}
 [hidden]{display:none!important}
 #splash{position:fixed;inset:0;z-index:9999;display:flex;align-items:center;justify-content:center;background:radial-gradient(circle at 50% 38%,#1b2a38 0,#0a1119 75%);transition:opacity .5s ease,visibility .5s}
@@ -80,7 +83,8 @@ details summary{cursor:pointer;color:var(--pri);margin-top:10px;font-size:14px}
 .helpList li{margin-bottom:4px}
 code.cmd{background:var(--bg);border:1px solid var(--bd);border-radius:6px;padding:2px 6px;font-size:13px;direction:ltr;display:inline-block}
 .empty{color:var(--mut);text-align:center;padding:12px}
-.greet{font-size:19px;font-weight:700;margin:2px 2px 12px}
+.greetrow{display:flex;justify-content:space-between;align-items:center;gap:8px;margin:2px 2px 12px}
+.greet{font-size:19px;font-weight:700}
 .btnrow{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:0 0 12px}
 .btnrow button.pri{margin:0;font-size:15px;padding:12px 8px}
 .inst{display:flex;align-items:center;gap:10px;background:var(--card);border:1px solid var(--pri);border-radius:12px;padding:10px 12px;margin:0 0 12px;font-size:14px}
@@ -172,8 +176,15 @@ s.style.background='#36373a';m.style.webkitMaskImage='none';m.style.maskImage='n
   <details class="helpSec">
     <summary>📋 ההזמנות שלי ו-👑 תואר השבוע</summary>
     <ul class="helpList">
-      <li><b>ההזמנות שלי:</b> הכפתור <b>📋 ההזמנות שלי</b> מציג את השריונים שבוצעו מהמכשיר הזה: קרובים (עם אפשרות ביטול) והיסטוריה. המספר בסוגריים הוא מספר השריונים הקרובים.</li>
+      <li><b>ההזמנות שלי:</b> הכפתור <b>📋 ההזמנות שלי</b> מציג את כל השריונים הרשומים על השם המלא (פרטי ומשפחה) השמור במכשיר: קרובים (עם אפשרות ביטול, למי שמורשה) והיסטוריה. המספר בסוגריים הוא מספר השריונים הקרובים.</li>
       <li><b>תואר השבוע:</b> בראש העמוד מוצג בכל שבוע תואר למי שבלט בשבוע שעבר, למשל הציפור המוקדמת או ינשוף הלילה. התואר מחושב מהשריונים בגיליון והוא זהה לכולם. אפשר לסגור אותו עם ✕.</li>
+    </ul>
+  </details>
+
+  <details class="helpSec">
+    <summary>🌓 מצב כהה / בהיר</summary>
+    <ul class="helpList">
+      <li>כברירת מחדל התצוגה לפי הגדרות הטלפון. הכפתור לצד הברכה מחליף בין <b>אוטומטי</b>, <b>בהיר</b> ו<b>כהה</b>. הבחירה נשמרת במכשיר עד שתשנו אותה שוב.</li>
     </ul>
   </details>
 
@@ -218,7 +229,7 @@ s.style.background='#36373a';m.style.webkitMaskImage='none';m.style.maskImage='n
   <div id="nmsg"></div>
 </div>
 <div id="app" hidden>
-<div class="greet" id="greet"></div>
+<div class="greetrow"><div class="greet" id="greet"></div><button class="iconBtn" id="themeBtn"></button></div>
 <div class="crown" id="crown" hidden></div>
 <div class="inst" id="instBar" hidden>
   <img class="im" src="icon-192.png" alt="" onerror="this.style.display='none'">
@@ -587,6 +598,19 @@ function renderInstall(){
 window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();deferredInstall=e;renderInstall()});
 window.addEventListener('appinstalled',()=>{deferredInstall=null;$('instBar').hidden=true});
 
+// ---- מצב כהה / בהיר ----
+// ברירת מחדל: לפי הטלפון. אחרי בחירה ידנית היא נשמרת עד שהמשתמש משנה אותה.
+const THEMES=['auto','light','dark'];
+const themeNow=()=>{const t=LS.get('vh-theme');return t==='light'||t==='dark'?t:'auto'};
+function applyTheme(){
+  const t=themeNow(),r=document.documentElement;
+  if(t==='auto')r.removeAttribute('data-theme');else r.setAttribute('data-theme',t);
+  $('themeBtn').textContent=t==='auto'?'🌓 אוטומטי':t==='light'?'☀️ בהיר':'🌙 כהה';
+  $('themeBtn').title='מצב תצוגה: '+(t==='auto'?'לפי הטלפון':t==='light'?'בהיר':'כהה')+' (לחיצה להחלפה)';
+}
+$('themeBtn').onclick=()=>{LS.set('vh-theme',THEMES[(THEMES.indexOf(themeNow())+1)%3]);applyTheme()};
+applyTheme();
+
 // ---- ברכה לפי שעה ----
 function greetText(){
   const hr=new Date().getHours();
@@ -598,15 +622,22 @@ const renderGreet=()=>{$('greet').textContent=greetText()};
 
 // ---- ההזמנות שלי ----
 let myOpen=false;
+// שריונים על השם המלא (פרטי + משפחה) השמור במכשיר, ללא קשר לאיזה מכשיר ביצע אותם
+function myBookings(){
+  const norm=s=>String(s||'').replace(/\s+/g,' ').trim().toLowerCase();
+  const f=norm((LS.get('vh-fn')||'')+' '+(LS.get('vh-ln')||''));
+  if(!f)return [];
+  return bookings.filter(b=>norm(b.name)===f);
+}
 function renderMy(){
-  const now=Date.now(),mine=bookings.filter(b=>b.mine);
+  const now=Date.now(),mine=myBookings();
   const upN=mine.filter(b=>b.end>=now).length;
   $('myCard').hidden=!myOpen;
   $('myBtn').textContent=myOpen?'✕ סגירת ההזמנות שלי':'📋 ההזמנות שלי'+(upN?' ('+upN+')':'');
   if(!myOpen)return;
   const box=$('myList');box.textContent='';
-  if(!mine.length){box.appendChild(el('div','empty','עדיין אין שריונים מהמכשיר הזה. שריון חדש יופיע כאן.'));return}
   const myName=((LS.get('vh-fn')||'')+' '+(LS.get('vh-ln')||'')).trim();
+  if(!mine.length){box.appendChild(el('div','empty','אין שריונים על השם "'+myName+'".'));return}
   const row=b=>{
     const v=vehicles.find(x=>x.id===b.vehicleId);
     const pend=b.status==='pending',past=b.end<now,live=!pend&&b.start<=now&&b.end>now;
@@ -618,8 +649,9 @@ function renderMy(){
     const bd=el('div','bd2');
     bd.appendChild(el('div','t',(v?v.name:'רכב שנמחק')+(pend?' · ממתין לאישור הבעלים':live?' · בשימוש עכשיו':'')));
     bd.appendChild(el('div','m',b.activity));
-    if(b.name&&myName&&b.name.trim()!==myName)bd.appendChild(el('div','m','עבור: '+b.name));
-    if(!past){const d=el('button','del','ביטול השריון');d.onclick=()=>cancel(b.id);bd.appendChild(d)}
+    if(b.name&&myName&&b.name.trim()!==myName)bd.appendChild(el('div','m','שם: '+b.name));
+    const canDel=adminPw||b.mine||ownerIds.includes(b.vehicleId)||mgrIds.includes(b.vehicleId);
+    if(!past&&canDel){const d=el('button','del',b.mine?'ביטול השריון שלי':'מחיקת שריון');d.onclick=()=>cancel(b.id);bd.appendChild(d)}
     r.appendChild(bd);return r;
   };
   const up=mine.filter(b=>b.end>=now).sort((x,y)=>x.start-y.start);
